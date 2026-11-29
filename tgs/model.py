@@ -35,7 +35,7 @@ class FastComposer:
         restore(self.fusion, state, "postfuse_module.")
         del state
         self.tokenizer = deepcopy(pipe.tokenizer)
-        self.tokenizer.add_special_tokens({"additional_special_tokens": [MARKER]})
+        self.tokenizer.add_tokens([MARKER], special_tokens=True)
         self.marker_id = self.tokenizer.convert_tokens_to_ids(MARKER)
         self.adapter = adapter
         self.adapter_loaded = False
@@ -49,7 +49,8 @@ class FastComposer:
         from diffusers import DPMSolverMultistepScheduler, LCMScheduler, PNDMScheduler
         use_adapter = config.scheduler == "lcm"
         if use_adapter and not self.adapter_loaded:
-            self.pipe.load_lora_weights(self.adapter, adapter_name="lcm")
+            self.pipe.load_lora_weights(self.adapter, adapter_name="lcm",
+                                        weight_name="pytorch_lora_weights.safetensors")
             self.pipe.unet.requires_grad_(False)
             self.adapter_loaded = self.adapter_enabled = True
         if use_adapter != self.adapter_enabled:
