@@ -1,0 +1,62 @@
+{
+  "000001": {
+    "path": "data/celeba_test_single/000001/000000023.jpg",
+    "blob": "24638a0e51e1211ba25bf976bedf75e2aba5ef95"
+  },
+  "000181": {
+    "path": "data/celeba_test_single/000181/000000021.jpg",
+    "blob": "a99c04aef385086030c5efba4a92abfddec211b7"
+  },
+  "000268": {
+    "path": "data/celeba_test_single/000268/000000032.jpg",
+    "blob": "316e4c690237649c59c8715abe88e17b2968b33e"
+  },
+  "000612": {
+    "path": "data/celeba_test_single/000612/000000010.jpg",
+    "blob": "0c66324c662d919f7b6fff58e8e4645ae113670a"
+  },
+  "000667": {
+    "path": "data/celeba_test_single/000667/000000017.jpg",
+    "blob": "c762d79efc6a6dfac9c1188970bec7b708626691"
+  },
+  "001603": {
+    "path": "data/celeba_test_single/001603/000000034.jpg",
+    "blob": "3ad183e4c90127f902310282d79d9bec01233882"
+  },
+  "001854": {
+    "path": "data/celeba_test_single/001854/000000015.jpg",
+    "blob": "202f729e8e39ef60fc549992ccad2ac286c09289"
+  },
+  "002088": {
+    "path": "data/celeba_test_single/002088/000000040.jpg",
+    "blob": "29f3143af8afccdc8773c49671f69fc96ba79068"
+  },
+  "002464": {
+    "path": "data/celeba_test_single/002464/000000018.jpg",
+    "blob": "d85223b561d2f20a11ba105fe941e93bdb41312d"
+  },
+  "002782": {
+    "path": "data/celeba_test_single/002782/000000020.jpg",
+    "blob": "27ea1dfc5a15e72066d692b47ecc8e0256d0ab68"
+  },
+  "002880": {
+    "path": "data/celeba_test_single/002880/000000001.jpg",
+    "blob": "f9eb846a684d7eebb4811d513bf07b093fd8c07c"
+  },
+  "002929": {
+    "path": "data/celeba_test_single/002929/000000019.jpg",
+    "blob": "baa27714a78f2e92265ef16bb640d79f9716a7ed"
+  },
+  "002937": {
+    "path": "data/celeba_test_single/002937/000000002.jpg",
+    "blob": "dc7ebcbf49817c0240db5b23ae3ef91c3dd20a1e"
+  },
+  "003785": {
+    "path": "data/celeba_test_single/003785/000000013.jpg",
+    "blob": "7cbfef1f272b1172c2159bba9fb4891db56347ba"
+  },
+  "004153": {
+    "path": "data/celeba_test_single/004153/000000006.jpg",
+    "blob": "725e86c89065647cd88cbd1f2e7fd9424acf130b"
+  }
+}

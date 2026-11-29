@@ -1,0 +1,79 @@
+# FastComposer baselines for Token-Gain Scheduling
+
+Generate matched, personalized SD 1.5 images for the four baselines in the MIT TGS proposal. All methods use the published FastComposer U-Net, text encoder, CLIP vision encoder and post-fusion MLP. Only the LCM methods attach the pretrained SD 1.5 LCM-LoRA. The decoder is the original SD 1.5 VAE, as in the upstream inference script.
+
+| Method | Scheduler | Requested steps in the sweep | External CFG |
+|---|---|---|---|
+| a | PNDM | 50 | 5 |
+| b | DPM-Solver++ multistep, order 2 | 10, 15, 20 | 5 |
+| c | LCM-LoRA | 4, 6, 8 | off (scale 1) |
+| d | LCM-LoRA | 4, 6, 8 | 1.5 and 2 |
+
+The original layout phase lasts 11 actual U-Net calls. Accelerated baselines use the closest integer to 11K/50, giving one text-only step at K=4 and two at K=8. Methods c and d use identical delay and noise at a given K. Override the delay with `--delay N`. PNDM's repeated bootstrap timestep counts towards actual calls. Each CFG iteration batches two branches into one invocation. The result records both counts.
+
+## Run on MIT Engaging
+
+From the repository root on a login node, run the following. Setup uses the project's scratch directory for models and the Python environment. GPU jobs use the prefetched files offline.
+
+```bash
+bash cluster/setup.sh
+mkdir -p logs
+sbatch cluster/run.sbatch smoke
+```
+
+The smoke job generates a single-subject example and a two-subject example for each method. For the full sweep, submit a zero-based array. This example allows four simultaneous GPUs. Slices are disjoint and a rerun skips completed records with identical metadata.
+
+```bash
+sbatch --array=0-47%4 cluster/run.sbatch all
+```
+
+The default partition is `mit_normal_gpu`. Supply the site's exact partition and GPU resource with `sbatch --partition=... --gres=gpu:TYPE:1` for a hardware-specific timing run. The measured GPU model is saved per image. Use an A6000 allocation for the proposal's A6000 performance table.
+
+## Generate one configuration
+
+```bash
+module load miniforge/24.3.0-0
+source cluster/env.sh
+python -m tgs.run --manifest "$TGS_WORK/data/smoke.jsonl" --method d \
+    --steps 8 --cfg 2 --seed 42 --out "$TGS_WORK/example"
+```
+
+Manifests are JSON Lines. Use one marker immediately after the noun for each reference. Paths are relative to the manifest. For example, the two “man” occurrences below bind to different images in the supplied order.
+
+```json
+{"id":"duo","subjects":["alice","bob"],"prompt":"a man <|image|> and a man <|image|> reading a book","references":["refs/first.jpg","refs/second.jpg"]}
+```
+
+Each configuration/case/seed directory contains `image.png` and `result.json`. For paired analyses, join on the case ID and seed. Use `prompt_text` for CLIP scoring. Latency is warmed, synchronized batch-one wall time from encoding opened references through PIL conversion, including the safety checker. It excludes disk I/O, model loading and scheduler construction. Peak memory is total CUDA allocated bytes. Outputs flagged by the safety checker are explicitly marked. Quality scoring and MAC profiling belong to the evaluation workstream.
+
+## Evaluation set
+
+`python -m benchmark.prepare` fetches the 15 reference JPEGs at a pinned upstream commit and validates their Git blob hashes. The full manifest contains 450 single cases and 2,205 paired cases. For the requested 30 single prompts, the implementation uses upstream's accessory, style and action categories (10 each). Upstream code also offers 10 context prompts. The 21 pair templates follow Appendix C.2. The full 13-configuration matrix generates 34,515 images at one seed. Use `--manifest-only` to build manifests without fetching images.
+
+## Teammate integration
+
+`FastComposer.encode(prompt, references, cfg=False)` returns the text-only and identity-conditioned tensors, plus the exact subject token positions. `FastComposer.configure(config)` selects the adapter and returns a fresh scheduler. For differentiable sampling, use the Python API outside inference mode.
+
+```python
+import torch
+from tgs.config import preset
+from tgs.model import FastComposer
+
+model = FastComposer()
+cfg = preset("c", steps=4)
+sched = model.configure(cfg)
+cond = model.encode(prompt, reference_images)
+g = torch.tensor([0., 2., 1., 1.], device=model.device, requires_grad=True)
+latents, trace = model.sample(cond, sched, cfg, seed=42, gains=g)
+pixels = model.decode(latents)
+```
+
+Pass `on_step(i, t, x, embedding)` to capture a matched latent for affine or finite-difference probes. Supplying gains replaces the baseline's binary delay. The backbone stays frozen. Separate attention key/value gains and schedule training are downstream extensions.
+
+## Sources
+
+FastComposer code, reference IDs and single-person prompts are adapted from MIT HAN Lab under the accompanying MIT license. [Upstream repository](https://github.com/mit-han-lab/fastcomposer/tree/b9304a2e7d09ffe4036ebd8ed5656bb08d6a8ca9)
+
+The pair prompt patterns are adapted from Xiao et al., “FastComposer,” Appendix C.2. The code substitutes ordered subject slots for the paper's placeholders. [Paper](https://doi.org/10.1007/s11263-024-02227-z) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+[FastComposer checkpoint](https://huggingface.co/mit-han-lab/fastcomposer) · [LCM-LoRA for SD 1.5](https://huggingface.co/latent-consistency/lcm-lora-sdv1-5) · [MIT ORCD](https://orcd-docs.mit.edu/)
