@@ -7,7 +7,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=logs/%x-%A_%a.log
 set -eo pipefail
-module load miniforge/24.3.0-0
+module load miniforge/25.11.0-0
 source cluster/env.sh
 export HF_HUB_OFFLINE=1
 export TGS_REVISION="${TGS_REVISION:-$(git rev-parse HEAD)}"

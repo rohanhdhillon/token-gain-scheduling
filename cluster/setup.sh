@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -eo pipefail
 cd "$(dirname "$0")/.."
-module load miniforge/24.3.0-0
+module load miniforge/25.11.0-0
 TGS_WORK="${TGS_WORK:-$HOME/orcd/scratch/fastcomposer-tgs}"
 mkdir -p "$TGS_WORK"
-test -x "$TGS_WORK/venv/bin/python" || python -m venv "$TGS_WORK/venv"
+test -x "$TGS_WORK/venv312/bin/python" || python -m venv "$TGS_WORK/venv312"
 source cluster/env.sh
 python -m pip install --upgrade pip
 python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128

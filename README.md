@@ -32,7 +32,7 @@ The default partition is `mit_normal_gpu`. Supply the site's exact partition and
 ## Generate one configuration
 
 ```bash
-module load miniforge/24.3.0-0
+module load miniforge/25.11.0-0
 source cluster/env.sh
 python -m tgs.run --manifest "$TGS_WORK/data/smoke.jsonl" --method d \
     --steps 8 --cfg 2 --seed 42 --out "$TGS_WORK/example"
