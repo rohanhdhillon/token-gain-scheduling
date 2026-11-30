@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import torch
+from .attention import enable_split_key_value
 from .conditioning import Conditioning, MARKER, PostFusion, marked_ids, reference_pixels, restore
 from .sampler import denoise
 
@@ -44,6 +45,8 @@ class FastComposer:
         self.pipe.to(self.device)
         for module in (pipe.unet, pipe.vae, pipe.text_encoder, self.vision, self.fusion):
             module.to(self.device).eval().requires_grad_(False)
+        # Accept separate key and value gains. Other calls run the original processors.
+        enable_split_key_value(pipe.unet)
 
     def configure(self, config):
         from diffusers import DPMSolverMultistepScheduler, LCMScheduler, PNDMScheduler

@@ -81,7 +81,18 @@ latents, trace = model.sample(cond, sched, cfg, seed=42, gains=g)
 pixels = model.decode(latents)
 ```
 
-Pass `on_step(i, t, x, embedding)` to capture a matched latent for affine or finite-difference probes. Supplying gains replaces the baseline's binary delay. The backbone stays frozen. Separate attention key/value gains and schedule training are downstream extensions.
+Pass `on_step(i, t, x, embedding)` to capture a matched latent for affine or finite-difference probes. Supplying gains replaces the baseline's binary delay. The backbone stays frozen. Schedule training is a downstream extension.
+
+### Separate key and value gains (TGS-2K)
+
+Gains of shape `(K, 2)` give the subject token a key gain and a value gain at each step. The key gain sets where the token attends and the value gain sets what it injects. Equal columns reproduce the shared `(K,)` gain exactly, and the split adds no U-Net evaluations or MACs.
+
+```python
+g2 = torch.tensor([[0., 0.], [1., 2.], [1., 1.], [1., 1.]], device=model.device, requires_grad=True)
+latents, trace = model.sample(cond, sched, cfg, seed=42, gains=g2)
+```
+
+`FastComposer` wraps every attention processor on load (`tgs/attention.py`). Calls without separate gains run the original processors, so the baselines are unchanged. Under separate gains, `on_step` receives a `(keys, values)` pair of embeddings. To call the U-Net directly, pass the value embedding as `cross_attention_kwargs={"value_hidden_states": values}`. Within one cross-attention layer the output is exactly affine in the value gain, while the key gain acts through the softmax. `tests/test_key_value.py` checks this, along with exact reduction to the shared gain, column order, gradients, CFG and LoRA.
 
 ## Sources
 
