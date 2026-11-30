@@ -44,11 +44,24 @@ Manifests are JSON Lines. Use one marker immediately after the noun for each ref
 {"id":"duo","subjects":["alice","bob"],"prompt":"a man <|image|> and a man <|image|> reading a book","references":["refs/first.jpg","refs/second.jpg"]}
 ```
 
-Each configuration/case/seed directory contains `image.png` and `result.json`. For paired analyses, join on the case ID and seed. Use `prompt_text` for CLIP scoring. Latency is warmed, synchronized batch-one wall time from encoding opened references through PIL conversion, including the safety checker. It excludes disk I/O, model loading and scheduler construction. Peak memory is total CUDA allocated bytes. Outputs flagged by the safety checker are explicitly marked. Quality scoring and MAC profiling belong to the evaluation workstream.
+Each configuration/case/seed directory contains `image.png` and `result.json`. For paired analyses, join on the case ID and seed. Use `prompt_text` for CLIP scoring. Latency is warmed, synchronized batch-one wall time from encoding opened references through PIL conversion, including the safety checker. It excludes disk I/O, model loading and scheduler construction. Peak memory is total CUDA allocated bytes. Outputs flagged by the safety checker are explicitly marked. Quality scoring and MAC counts are covered under [Evaluation](#evaluation).
 
 ## Evaluation set
 
 `python -m benchmark.prepare` fetches the 15 reference JPEGs at a pinned upstream commit and validates their Git blob hashes. The full manifest contains 450 single cases and 2,205 paired cases. For the requested 30 single prompts, the implementation uses upstream's accessory, style and action categories (10 each). Upstream code also offers 10 context prompts. The 21 pair templates follow Appendix C.2. The full 13-configuration matrix generates 34,515 images at one seed. Use `--manifest-only` to build manifests without fetching images.
+
+## Evaluation
+
+The `evaluation` package scores images, counts MACs, profiles latency by stage and writes the results page. It reads the benchmark tree read-only, so a teammate can score Rohan's sweep from their own account.
+
+| Step | Where | Command |
+|---|---|---|
+| Identity and prompt scores, one task per configuration | GPU | `sbatch --array=0-12 cluster/eval.sbatch score` |
+| Latency by stage, LCM-LoRA unfused and fused | A6000 GPU | `sbatch --gres=gpu:<A6000 type>:1 cluster/eval.sbatch profile` |
+| MACs per image (already in `evaluation/macs.json`) | CPU | `python -m evaluation.macs` |
+| Tables, paired tests, figures, `results.md` | CPU | `python -m evaluation.analyze --scores <eval>/scores --profile <eval>/profile/stages-<job>.jsonl --out reports/eval` |
+
+Scoring follows upstream FastComposer's evaluator: MTCNN and FaceNet (VGGFace2) identity similarity, clipped at zero and zero without a face, and raw cosine similarity with OpenAI CLIP ViT-L/14 for prompt alignment. Two-subject images greedily match detected faces to references and keep the weaker subject. The analysis drops cases that the safety checker blacked out in any configuration and reports 95% case-bootstrap intervals and paired differences. The `score` job resumes when resubmitted. Set `TGS_RUN`, `TGS_DATA` or `TGS_EVAL` to change its inputs or output.
 
 ## Teammate integration
 

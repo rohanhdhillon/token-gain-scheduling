@@ -9,3 +9,4 @@ safetensors
 scipy
 Pillow
 numpy
+matplotlib
