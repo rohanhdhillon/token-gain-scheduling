@@ -157,16 +157,24 @@ def analyze(data, macs, profile, out, figures=True):
 
     stages = []
     if profile:
+        # Group by subject count as well as configuration. Encoding runs the CLIP
+        # image encoder once per reference, so encode_s (and therefore total_s) is
+        # bimodal: on the profiled L40S a single reference costs about 76 ms and
+        # two about 136 ms. The profile set is half singles and half pairs, so a
+        # median pooled over both lands arbitrarily in either cluster and made the
+        # table non-monotonic in K. Splitting the groups keeps every median within
+        # one mode.
         groups = {}
         for r in profile:
-            groups.setdefault((r["config"], r["lora"]), []).append(r)
-        for (c, lora), rows in groups.items():
-            stages.append(dict(config=c, lora=lora, n=len(rows), gpu=rows[0]["gpu"],
+            groups.setdefault((r["config"], r["lora"], r["subjects"]), []).append(r)
+        for (c, lora, subjects), rows in groups.items():
+            stages.append(dict(config=c, lora=lora, subjects=subjects, n=len(rows),
+                               gpu=rows[0]["gpu"],
                                **{k: float(np.median([r[k] for r in rows])) for k in
                                   ("encode_s", "denoise_s", "decode_s", "safety_s", "total_s",
                                    "per_unet_call_s")}))
         stages.sort(key=lambda r: (r["lora"] == "fused", configs.index(r["config"])
-                                   if r["config"] in configs else 99))
+                                   if r["config"] in configs else 99, r["subjects"]))
 
     write_csv(out / "summary.csv", summary)
     write_csv(out / "paired.csv", paired_rows)
@@ -313,11 +321,15 @@ def report(summary, paired_rows, efficiency, stages, macs, counts, figs):
         ) + f". The LCM-LoRA adds {c['lcm_lora_parameters'] / 1e6:.1f}M parameters."]
     if stages:
         L += ["", "## Latency by stage", "",
-              f"Median seconds per image on {stages[0]['gpu']} (evaluation/profile.py).", "",
-              "| Configuration | LoRA | Encode | Denoise | Per U-Net call | VAE decode | Safety + PIL | Total |",
-              "|---|---|---:|---:|---:|---:|---:|---:|"]
+              f"Median seconds per image on {stages[0]['gpu']} (evaluation/profile.py). "
+              "Encoding runs the CLIP image encoder once per reference, so rows are split by "
+              "subject count.", "",
+              "| Configuration | LoRA | Subjects | Encode | Denoise | Per U-Net call | VAE decode "
+              "| Safety + PIL | Total |",
+              "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
         for s in stages:
-            L.append(f"| `{s['config']}` | {s['lora']} | {s['encode_s']:.3f} | {s['denoise_s']:.3f} "
+            L.append(f"| `{s['config']}` | {s['lora']} | {s['subjects']} | {s['encode_s']:.3f} "
+                     f"| {s['denoise_s']:.3f} "
                      f"| {1000 * s['per_unet_call_s']:.1f} ms | {s['decode_s']:.3f} | {s['safety_s']:.3f} "
                      f"| {s['total_s']:.3f} |")
     return "\n".join(L) + "\n"
