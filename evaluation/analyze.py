@@ -157,13 +157,15 @@ def analyze(data, macs, profile, out, figures=True):
 
     stages = []
     if profile:
-        # Group by subject count as well as configuration. Encoding runs the CLIP
-        # image encoder once per reference, so encode_s (and therefore total_s) is
-        # bimodal: on the profiled L40S a single reference costs about 76 ms and
-        # two about 136 ms. The profile set is half singles and half pairs, so a
-        # median pooled over both lands arbitrarily in either cluster and made the
-        # table non-monotonic in K. Splitting the groups keeps every median within
-        # one mode.
+        # Group by subject count as well as configuration. Encoding preprocesses
+        # and embeds one reference per subject, and the preprocessing is CPU work,
+        # so under CPU contention encode_s (and therefore total_s) becomes bimodal
+        # and scales with the reference count: on an L40S with 4 CPUs on a busy
+        # node, one reference measured about 76 ms and two about 136 ms, against
+        # about 14 ms either way with 16 CPUs. The profile set is half singles and
+        # half pairs, so a median pooled over both landed arbitrarily in either
+        # cluster and made the table non-monotonic in K. Splitting the groups keeps
+        # every median inside one mode whether or not the host is contended.
         groups = {}
         for r in profile:
             groups.setdefault((r["config"], r["lora"], r["subjects"]), []).append(r)
