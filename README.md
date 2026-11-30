@@ -29,6 +29,47 @@ sbatch --array=0-47%4 cluster/run.sbatch all
 
 The default partition is `mit_normal_gpu`. Supply the site's exact partition and GPU resource with `sbatch --partition=... --gres=gpu:TYPE:1` for a hardware-specific timing run. The measured GPU model is saved per image. Use an A6000 allocation for the proposal's A6000 performance table.
 
+## Run on the CSAIL vision cluster
+
+The `*.csail.*` scripts are twins of the Engaging ones for the CSAIL vision
+cluster, which has no miniforge module, no `$HOME/orcd/scratch` and no access to
+Rohan's Engaging image tree. The sweep therefore has to be regenerated locally
+before it can be scored. Setup builds a conda prefix under the group scratch
+directory instead of a venv.
+
+```bash
+bash cluster/setup.csail.sh
+mkdir -p logs
+sbatch cluster/run.csail.sbatch smoke
+sbatch --array=0-47%8 cluster/run.csail.sbatch all
+```
+
+The site's five A6000 nodes (`improbablex005-009`) are all down or draining, so
+the proposal's A6000 table cannot be reproduced on the exact part. Generation is
+pinned to Titan RTX, where GPUs were free, and the per-stage latency table comes
+from the profile job on the closest available cards. Pin the GRES type on any
+rerun: each record stores its GPU name and `tgs.run` refuses to overwrite a
+record generated on different hardware, which is what makes a resubmission
+resumable. `TGS_REVISION` is pinned in the scripts for the same reason.
+
+```bash
+sbatch --array=0-12 cluster/eval.csail.sbatch score
+sbatch --partition=vision-shared-l40s --gres=gpu:l40s:1 --mem=24G \
+    cluster/eval.csail.sbatch profile
+sbatch --partition=vision-shared-titanrtx --gres=gpu:titan_rtx:1 \
+    cluster/eval.csail.sbatch profile
+```
+
+Then analyze on a login node. `--profile` takes one stage file, so pass the run
+whose hardware the table should describe.
+
+```bash
+source cluster/env.csail.sh
+eval_dir=$TGS_WORK/eval/0e6688464c9a4991330bd31ab0c5628b45d5e661
+python -m evaluation.analyze --scores $eval_dir/scores \
+    --profile $(ls $eval_dir/profile/stages-*.jsonl | tail -1) --out reports/eval
+```
+
 ## Generate one configuration
 
 ```bash
