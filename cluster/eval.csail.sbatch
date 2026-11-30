@@ -36,7 +36,12 @@ run="${TGS_RUN:-$TGS_WORK/runs/$rev/all}"
 data="${TGS_DATA:-$TGS_WORK/data}"
 out="${TGS_EVAL:-$TGS_WORK/eval/$rev}"
 mode="${1:-score}"
-nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+# A diagnostic must not be able to kill the job. Under "set -e" this one line
+# aborted nine shards of the first full sweep with "No devices were found", on a
+# node where Slurm had granted gres/gpu=1 but the device was not yet visible at
+# process start. torch is the authoritative check and runs a moment later.
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv \
+    || echo "(nvidia-smi reported no devices; deferring to torch)"
 case "$mode" in
   score)
     python -u -m evaluation.score --run "$run" --manifest "$data/full.jsonl" \
