@@ -147,13 +147,22 @@ shows the same conclusions on the A6000-class RTX 6000 Ada.
    against these unfused baselines, or the reverse, would confound the
    comparison with an implementation detail — and the confound is 1.9×, far
    larger than any quality difference in this report.
-3. **At batch 1, CFG is nearly free.** Fused, guidance costs 2.6 ms per call
-   (18.5 → 21.1 ms) for twice the batch, because the second branch uses
-   otherwise idle capacity. TGS's goal of matching (d) at half the NFE removes
-   36% of MACs but would save only about 11% of fused batch-1 latency. That
-   comparison should be reported in MACs and throughput, or in a compute-bound
-   setting such as batched serving or on-device, not in batch-1 wall time on a
-   large GPU.
+3. **Whether CFG is free depends on the GPU, and this decides how TGS should
+   be benchmarked.** Fused, guidance costs 2.6 ms per call on the L40S and
+   0.3 ms on the RTX 6000 Ada (18.5 → 21.1 and 27.1 → 27.3 ms) for twice the
+   batch: at batch 1 these cards are far from saturated, so the second branch
+   rides along on idle capacity. On the Titan RTX the same step costs 19.4 ms,
+   **+53%**, because a 24 GB Turing card is already busy with one branch.
+
+   So the previous draft's conclusion — that TGS matching (d) at half the NFE
+   would save little wall time — is true only on a large, underutilized GPU.
+   On the L40S it would save about 11% of fused batch-1 latency; on the Titan
+   RTX, where a fused unguided call is 36.5 ms against 55.9 ms guided, the same
+   change cuts denoising by 35%. **The proposal's on-device motivation is
+   therefore the setting where guidance-free single-pass conditioning pays
+   most, and the one where a batch-1 latency table is most favourable to TGS.**
+   Benchmarking TGS only on a large GPU would understate it. Report MACs and
+   throughput alongside wall time, and state the card.
 4. **The fixed cost is small, and it is CPU work.** Encoding, VAE decoding and
    the safety checker together cost about 60 ms per image and 1.43 TMACs,
    regardless of sampler. The VAE decoder (30 ms) and safety checker (16 ms)
@@ -217,18 +226,22 @@ are recorded in every output record:
 - **Scoring**: RTX 2080 Ti, 13 tasks in parallel, about three minutes per
   configuration. The scores are hardware-independent.
 - **Stage profiling**: L40S and RTX 6000 Ada, both Ada-generation 48 GB cards
-  and the closest available analogues to an A6000.
+  and the closest available analogues to an A6000, plus the Titan RTX that
+  generated the sweep. 880 timed generations each.
 
 The fusing result is the one latency conclusion that must survive the
-substitution, and it does, on both Ada-generation cards:
+substitution, and it does on all three cards:
 
-| Hardware | Plain call, batch 2 | LCM unfused, batch 1 | LCM fused, batch 1 | Fusing saves |
-|---|---:|---:|---:|---:|
-| L40S | 20.2 ms | 34.8 ms | 18.5 ms | 47% |
-| RTX 6000 Ada | 27.0 ms | 55.7 ms | 27.1 ms | 51% |
+| Hardware | Plain call, batch 2 | LCM unfused, batch 1 | LCM fused, batch 1 | Fusing saves | CFG costs |
+|---|---:|---:|---:|---:|---:|
+| L40S | 20.2 ms | 34.8 ms | 18.5 ms | 47% | +2.6 ms |
+| RTX 6000 Ada | 27.0 ms | 55.7 ms | 27.1 ms | 51% | +0.3 ms |
+| Titan RTX | 53.6 ms | 60.9 ms | 36.5 ms | 40% | +19.4 ms |
 
-On the A6000-class card a fused batch-1 LCM call costs the same as a plain
-guided call at twice the batch, and guidance adds 0.3 ms. Anyone reproducing
+Fusing is worth 40–51% of the per-call cost everywhere, so that recommendation
+is hardware-independent. The cost of guidance is not: it ranges from free on
+the A6000-class card to +53% on the Titan RTX, which is why the report states
+the card everywhere a latency appears. Anyone reproducing
 the proposal's performance table on a real A6000 should rerun
 `cluster/eval.csail.sbatch profile` there; nothing else needs to change.
 
