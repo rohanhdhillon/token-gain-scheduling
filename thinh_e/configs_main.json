@@ -1,0 +1,120 @@
+[
+ {
+  "name": "a-pndm-k50-cfg5-delay11",
+  "scheduler": "pndm",
+  "steps": 50,
+  "cfg": 5.0,
+  "delay": 11
+ },
+ {
+  "name": "c-lcm-k4-cfg1-delay1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1
+ },
+ {
+  "name": "c-lcm-k8-cfg1-delay2",
+  "scheduler": "lcm",
+  "steps": 8,
+  "cfg": 1.0,
+  "delay": 2
+ },
+ {
+  "name": "d-lcm-k4-cfg1.5-delay1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.5,
+  "delay": 1
+ },
+ {
+  "name": "e-lcm-k4-r2gains",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.2093,
+   1,
+   1
+  ]
+ },
+ {
+  "name": "e-lcm-k8-r2gains",
+  "scheduler": "lcm",
+  "steps": 8,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.3341,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "name": "h3-tcd-k4-gamma0-delay1",
+  "scheduler": "tcd",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "step_kwargs": {
+   "eta": 0.0
+  }
+ },
+ {
+  "name": "h3-tcd-k4-gamma0.5-delay1",
+  "scheduler": "tcd",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "step_kwargs": {
+   "eta": 0.5
+  }
+ },
+ {
+  "name": "h3-tcd-k4-gamma1-delay1",
+  "scheduler": "tcd",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "step_kwargs": {
+   "eta": 1.0
+  }
+ },
+ {
+  "name": "h3-tcd-k8-gamma0-delay2",
+  "scheduler": "tcd",
+  "steps": 8,
+  "cfg": 1.0,
+  "delay": 2,
+  "step_kwargs": {
+   "eta": 0.0
+  }
+ },
+ {
+  "name": "h3-ddim-k20-eta0-delay4",
+  "scheduler": "ddim",
+  "steps": 20,
+  "cfg": 5.0,
+  "delay": 4,
+  "step_kwargs": {
+   "eta": 0.0
+  }
+ },
+ {
+  "name": "h3-ddim-k20-eta1-delay4",
+  "scheduler": "ddim",
+  "steps": 20,
+  "cfg": 5.0,
+  "delay": 4,
+  "step_kwargs": {
+   "eta": 1.0
+  }
+ }
+]

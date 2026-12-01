@@ -1,0 +1,69 @@
+{
+ "method": "(e) TGS with R2-estimated gains",
+ "K": 8,
+ "timesteps": [
+  999,
+  879,
+  759,
+  639,
+  499,
+  379,
+  259,
+  139
+ ],
+ "lcm_convention": "linspace",
+ "valid": true,
+ "estimator_used": "fd_inversion",
+ "gains": [
+  0.0,
+  1.3340884114826488,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "rho2_hat": 0.2504244910660436,
+ "warning": null,
+ "candidates": {
+  "late_anchored": {
+   "rho2_hat": 17.79391257501527,
+   "rho2_ci95": [
+    -2.4747699156530185,
+    38.327532795794546
+   ],
+   "n_units": 30,
+   "valid": false,
+   "gains": null
+  },
+  "immediate": {
+   "rho2_hat": -12.577544004025405,
+   "rho2_ci95": [
+    -22.746869060475934,
+    -2.356832883064299
+   ],
+   "n_units": 60,
+   "valid": false,
+   "gains": null
+  },
+  "fd_inversion": {
+   "rho2_hat": 0.2504244910660436,
+   "valid": true,
+   "gains": [
+    0.0,
+    1.3340884114826488,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "rho1_assumed_by_immediate_and_fd": 0.0,
+ "cK_over_rK_median (should be 1)": 1.0013106085585202,
+ "w_eff_immediate": 0.4677351412871981,
+ "note": "Gain multiplies (e_id - e_txt) on the subject token: e(g) = e_txt + g (e_id - e_txt)."
+}

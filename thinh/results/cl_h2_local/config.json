@@ -1,0 +1,138 @@
+{
+ "fc_repo": "external/fastcomposer",
+ "finetuned_model_path": "external/fastcomposer/model/fastcomposer",
+ "pretrained": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+ "reference_folder": null,
+ "subjects": "all",
+ "prompt_ids": "0,10,20,30",
+ "seeds": "0,1",
+ "K": 4,
+ "lcm_convention": "linspace",
+ "g0": null,
+ "delta": 0.05,
+ "tests_json": "thinh/h2/h2_local_tests.json",
+ "lcm_lora": "hub",
+ "lora_scale": 1.0,
+ "fc_reference": false,
+ "fc_steps": 50,
+ "fc_start_merge_step": 10,
+ "dtype": "fp16",
+ "chunk": 8,
+ "no_readouts": false,
+ "save_latents": false,
+ "save_images": "none",
+ "smoke": false,
+ "out_dir": "runs/cl_h2_local",
+ "device": "cuda",
+ "timesteps": [
+  999,
+  759,
+  499,
+  259
+ ],
+ "g0_resolved": [
+  0.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "tests": {
+  "s2+0.1": [
+   0,
+   1.1,
+   1,
+   1
+  ],
+  "s3+0.1": [
+   0,
+   1,
+   1.1,
+   1
+  ],
+  "s4+0.1": [
+   0,
+   1,
+   1,
+   1.1
+  ],
+  "s2-0.1": [
+   0,
+   0.9,
+   1,
+   1
+  ],
+  "s3-0.1": [
+   0,
+   1,
+   0.9,
+   1
+  ],
+  "s4-0.1": [
+   0,
+   1,
+   1,
+   0.9
+  ],
+  "all+0.05": [
+   0,
+   1.05,
+   1.05,
+   1.05
+  ],
+  "all-0.05": [
+   0,
+   0.95,
+   0.95,
+   0.95
+  ],
+  "s2+0.1_s4-0.1": [
+   0,
+   1.1,
+   1,
+   0.9
+  ],
+  "s2-0.05_s3+0.1": [
+   0,
+   0.95,
+   1.1,
+   1
+  ],
+  "s1+0.1": [
+   0.1,
+   1,
+   1,
+   1
+  ],
+  "all+0.1": [
+   0,
+   1.1,
+   1.1,
+   1.1
+  ]
+ },
+ "subjects_resolved": [
+  "000001",
+  "000181",
+  "000268",
+  "000612",
+  "000667",
+  "001603",
+  "001854",
+  "002088",
+  "002464",
+  "002782",
+  "002880",
+  "002929",
+  "002937",
+  "003785",
+  "004153"
+ ],
+ "lora_info": {
+  "merged": 278,
+  "skipped_non_unet": 0,
+  "groups_without_alpha": 0
+ },
+ "torch": "2.1.2+cu121",
+ "python": "3.10.22",
+ "gpu": "NVIDIA L40S"
+}

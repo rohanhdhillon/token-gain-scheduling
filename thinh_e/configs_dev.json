@@ -1,0 +1,511 @@
+[
+ {
+  "name": "s-k4-g1_0.95",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.0,
+   0.95,
+   0.95
+  ]
+ },
+ {
+  "name": "s-k4-g1_1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "s-k4-g1_1.05",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.0,
+   1.05,
+   1.05
+  ]
+ },
+ {
+  "name": "s-k4-g1_1.1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.0,
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "name": "s-k4-g1.1_0.95",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.1,
+   0.95,
+   0.95
+  ]
+ },
+ {
+  "name": "s-k4-g1.1_1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.1,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "s-k4-g1.1_1.05",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.1,
+   1.05,
+   1.05
+  ]
+ },
+ {
+  "name": "s-k4-g1.1_1.1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.1,
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "name": "s-k4-g1.2_0.95",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.2,
+   0.95,
+   0.95
+  ]
+ },
+ {
+  "name": "s-k4-g1.2_1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.2,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "s-k4-g1.2_1.05",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.2,
+   1.05,
+   1.05
+  ]
+ },
+ {
+  "name": "s-k4-g1.2_1.1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.2,
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "name": "s-k4-g1.3_0.95",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.3,
+   0.95,
+   0.95
+  ]
+ },
+ {
+  "name": "s-k4-g1.3_1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.3,
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "s-k4-g1.3_1.05",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.3,
+   1.05,
+   1.05
+  ]
+ },
+ {
+  "name": "s-k4-g1.3_1.1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0,
+   1.3,
+   1.1,
+   1.1
+  ]
+ },
+ {
+  "name": "s-k4-first0.25",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0.25,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "name": "s-k4-first0.5",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   0.5,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val1.25",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1.25
+   ],
+   [
+    1,
+    1.25
+   ],
+   [
+    1,
+    1.25
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val1.5",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1.5
+   ],
+   [
+    1,
+    1.5
+   ],
+   [
+    1,
+    1.5
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val2",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    2.0
+   ],
+   [
+    1,
+    2.0
+   ],
+   [
+    1,
+    2.0
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val3",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    3.0
+   ],
+   [
+    1,
+    3.0
+   ],
+   [
+    1,
+    3.0
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1.1-val1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1.1,
+    1
+   ],
+   [
+    1.1,
+    1
+   ],
+   [
+    1.1,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1.25-val1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1.25,
+    1
+   ],
+   [
+    1.25,
+    1
+   ],
+   [
+    1.25,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1.5-val1",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1.5,
+    1
+   ],
+   [
+    1.5,
+    1
+   ],
+   [
+    1.5,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key0.9-val1.5",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    0.9,
+    1.5
+   ],
+   [
+    0.9,
+    1.5
+   ],
+   [
+    0.9,
+    1.5
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1.1-val1.5",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1.1,
+    1.5
+   ],
+   [
+    1.1,
+    1.5
+   ],
+   [
+    1.1,
+    1.5
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val1.5late",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1.5
+   ],
+   [
+    1,
+    1.5
+   ]
+  ]
+ },
+ {
+  "name": "kv-k4-key1-val2late",
+  "scheduler": "lcm",
+  "steps": 4,
+  "cfg": 1.0,
+  "delay": 1,
+  "gains": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    2.0
+   ],
+   [
+    1,
+    2.0
+   ]
+  ]
+ }
+]
