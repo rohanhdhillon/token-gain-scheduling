@@ -1,22 +1,92 @@
 # Evaluation, cost and latency analysis
 
-**Joyce Huang · Token-Gain Scheduling · November 29, 2026**
+**Joyce Huang · Token-Gain Scheduling · November 30, 2026**
 
-We built the evaluation pipeline for the baseline sweep and measured compute cost. The cost results below are final. Identity and prompt-alignment scores require a GPU job on Engaging against Rohan's images. Analysis of those scores is automated and produces the quality tables, the H0 test and the figures.
+The evaluation is complete. All 13 baseline configurations are scored on the
+full benchmark, and the quality, cost and latency results below are final. **H0
+holds**: naive few-step generation (c) is worse than original FastComposer on
+both identity and prompt alignment, at every step count and on both splits.
 
-## What we built
+The images had to be regenerated for this run. The sweep described in the
+previous draft lives on MIT Engaging and is not reachable from the CSAIL vision
+cluster, so the whole of baselines (a)–(d) was rebuilt locally from the same
+code and the same pinned references: 13 configurations × 2,655 cases = **34,515
+images**, with zero missing records and every image produced on one GPU model.
 
-- **Scoring** (`evaluation/score.py`). The scorer follows FastComposer's released evaluator. Identity is FaceNet (VGGFace2) cosine similarity between the largest MTCNN-detected face and the reference face, clipped at zero. It is zero when no face is detected. Prompt alignment is raw cosine similarity between OpenAI CLIP ViT-L/14 embeddings of the image and the prompt without subject markers. For two-subject images, detected faces are greedily matched one-to-one to the references, as in upstream's `greedy_matching`, and the image scores its weaker subject. An image with fewer than two faces therefore scores zero.
-- **Analysis** (`evaluation/analyze.py`). Produces per-configuration means with 95% case-bootstrap intervals and face-detection rates. It also computes paired differences on matched cases against original FastComposer and between guided and unguided LCM at equal steps and equal NFE, plus the H0 verdicts, efficiency tables and a quality-versus-NFE figure. The safety checker blacks out flagged images, so they would score as faceless. The primary analysis drops every case flagged in any configuration, keeping all configurations on identical cases. Unfiltered means are still reported.
-- **MAC counting** (`evaluation/macs.py`) for every network the pipeline runs, including the unfused LCM-LoRA branches.
-- **Stage profiler** (`evaluation/profile.py`). Splits batch-1 latency into encode, denoise, VAE decode and safety checking. It also times LCM with the adapter fused into the U-Net.
-- Slurm entry points in `cluster/eval.sbatch`, evaluation models added to setup and prefetch, and unit tests for matching and statistics.
+[Results page](eval/results.md) · [Figure](eval/quality_vs_nfe.png) ·
+[Evaluation instructions](../README.md#run-on-the-csail-vision-cluster) ·
+[MAC counts](../evaluation/macs.json)
 
-[Evaluation instructions](../README.md#evaluation) · [MAC counts](../evaluation/macs.json)
+## Identity and prompt alignment
+
+Scoring follows upstream FastComposer's evaluator: MTCNN plus FaceNet
+(VGGFace2) cosine identity, clipped at zero and zero without a face, and raw
+CLIP ViT-L/14 cosine for prompt alignment. Two-subject images greedily match
+detected faces to references and keep the weaker subject. 60 of the 2,655 cases
+were safety-flagged in at least one configuration and are excluded, leaving 417
+single-subject and 2,178 two-subject cases scored identically in all 13
+configurations. Intervals are 95% case bootstraps.
+
+| Configuration | NFE | Identity, single | Prompt, single | Identity, pair | Prompt, pair | Two faces found |
+|---|---:|---:|---:|---:|---:|---:|
+| `a-pndm-k50-cfg5-delay11` | 102 | 0.594 | 0.194 | 0.469 | 0.222 | 96.3% |
+| `b-dpmpp-k10-cfg5-delay2` | 20 | 0.582 | 0.189 | 0.475 | 0.217 | 97.7% |
+| `b-dpmpp-k15-cfg5-delay3` | 30 | 0.591 | 0.191 | 0.480 | 0.219 | 97.6% |
+| `b-dpmpp-k20-cfg5-delay4` | 40 | 0.595 | 0.191 | 0.480 | 0.219 | 97.4% |
+| `c-lcm-k4-cfg1-delay1` | 4 | 0.552 | 0.181 | 0.389 | 0.210 | 89.4% |
+| `c-lcm-k6-cfg1-delay1` | 6 | 0.562 | 0.170 | 0.354 | 0.201 | 82.1% |
+| `c-lcm-k8-cfg1-delay2` | 8 | 0.532 | 0.187 | 0.384 | 0.211 | 90.5% |
+| `d-lcm-k4-cfg1.5-delay1` | 8 | 0.576 | 0.189 | 0.407 | 0.213 | 88.2% |
+| `d-lcm-k4-cfg2-delay1` | 8 | 0.560 | 0.193 | 0.366 | 0.211 | 83.8% |
+| `d-lcm-k6-cfg1.5-delay1` | 12 | 0.583 | 0.177 | 0.376 | 0.206 | 79.7% |
+| `d-lcm-k6-cfg2-delay1` | 12 | 0.574 | 0.182 | 0.365 | 0.210 | 77.7% |
+| `d-lcm-k8-cfg1.5-delay2` | 16 | 0.562 | 0.198 | 0.411 | 0.216 | 89.0% |
+| `d-lcm-k8-cfg2-delay2` | 16 | 0.558 | 0.203 | 0.396 | 0.220 | 85.2% |
+
+**H0 is confirmed, and it is not marginal.** Every one of the six (c)
+configuration × split combinations is significantly below original FastComposer
+on *both* metrics; all twelve paired 95% intervals exclude zero. The identity
+deficit is −0.032 to −0.062 on single subjects and −0.080 to −0.115 on pairs.
+This is the gap TGS has to close, and it is mostly a two-subject problem.
+
+Four results that bear on the TGS design.
+
+1. **Most of the pair deficit is failing to draw two people, not weak
+   likeness.** The two-face detection rate falls from 96.3% for (a) to
+   77.7–90.5% across the LCM baselines, while identity *conditional on finding
+   both faces* only falls from 0.487 to 0.42–0.47. A four-step sampler loses the
+   layout, and the identity metric then scores the missing subject zero. The
+   delay is the suspect: at K=4 the one text-only step is 25% of the schedule,
+   against 22% for the original, but it is a single coarse jump rather than
+   eleven steps of layout formation. Per-step gains address exactly this.
+2. **Guidance buys more than steps do.** At equal NFE, `d-lcm-k4-cfg1.5`
+   beats `c-lcm-k8` by +0.045 identity on singles and +0.023 on pairs, and is
+   never worse on prompt alignment. Spending a fixed budget on a guided 4-step
+   sampler dominates an unguided 8-step one. TGS inherits this: it is trying to
+   buy the same amplification for one pass instead of two.
+3. **Guidance scale 2 is already too strong for pairs.** At equal steps,
+   scale 1.5 raises pair identity over no guidance in every case (+0.018 to
+   +0.028), but scale 2 at K=4 *lowers* it (−0.022, interval excluding zero)
+   while still helping singles. This is identity blending between the two
+   subjects, and it is direct evidence for the proposal's ablation on gains
+   above 1 in subject pairs: the useful gain is subject-count dependent, so a
+   single scalar schedule shared by both slots will be a compromise.
+4. **DPM-Solver++ is nearly free and should be the honest reference.** At 15
+   to 20 steps, (b) matches (a) on single-subject identity (no significant
+   difference), is slightly *better* on pairs (+0.011), and costs 0.002–0.003
+   CLIP. It gives 2.3–3.0× for essentially nothing. Reporting TGS only against
+   the 102-NFE original would overstate what the conditioning schedule
+   contributes; (b) at matched quality is the baseline to beat.
 
 ## Compute cost per image
 
-MACs cover matrix multiplications, convolutions and attention. Normalization and elementwise operations are excluded. One SD 1.5 U-Net evaluation at 512 × 512 costs 401.6 GMACs. About 62 GMACs of this are attention-score products. Without them the count matches the 339 GMACs commonly reported. The unfused LCM-LoRA adds 67.3M parameters and 47.2 GMACs (+11.8%) to every LCM call.
+MACs cover matrix multiplications, convolutions and attention. Normalization
+and elementwise operations are excluded. One SD 1.5 U-Net evaluation at
+512 × 512 costs 401.6 GMACs. About 62 GMACs of this are attention-score
+products. Without them the count matches the 339 GMACs commonly reported. The
+unfused LCM-LoRA adds 67.3M parameters and 47.2 GMACs (+11.8%) to every LCM
+call. These counts are static and were recomputed for this run; they reproduce
+`evaluation/macs.json` byte for byte.
 
 | Component | GMACs | Runs per image |
 |---|---:|---|
@@ -27,67 +97,158 @@ MACs cover matrix multiplications, convolutions and attention. Normalization and
 | Safety checker | 81.0 | once |
 | CLIP text encoder | 6.6 | once, twice with CFG |
 
-| Configuration | NFE | U-Net GMACs | Total GMACs, single | U-Net share | MAC reduction | Matched speedup (Rohan) |
-|---|---:|---:|---:|---:|---:|---:|
-| `a-pndm-k50-cfg5-delay11` | 102 | 40,967 | 42,400 | 96.6% | 1.00× | 1.00× |
-| `b-dpmpp-k10-cfg5-delay2` | 20 | 8,033 | 9,465 | 84.9% | 4.48× | 4.26× |
-| `b-dpmpp-k15-cfg5-delay3` | 30 | 12,049 | 13,482 | 89.4% | 3.14× | 3.06× |
-| `b-dpmpp-k20-cfg5-delay4` | 40 | 16,066 | 17,498 | 91.8% | 2.42× | 2.38× |
-| `c-lcm-k4-cfg1-delay1` | 4 | 1,795 | 3,221 | 55.7% | 13.16× | 6.44× |
-| `c-lcm-k6-cfg1-delay1` | 6 | 2,693 | 4,119 | 65.4% | 10.29× | 4.78× |
-| `c-lcm-k8-cfg1-delay2` | 8 | 3,590 | 5,016 | 71.6% | 8.45× | 3.81× |
-| `d-lcm-k4-cfg{1.5,2}-delay1` | 8 | 3,590 | 5,023 | 71.5% | 8.44× | 6.01× |
-| `d-lcm-k6-cfg{1.5,2}-delay1` | 12 | 5,386 | 6,818 | 79.0% | 6.22× | 4.46× |
-| `d-lcm-k8-cfg{1.5,2}-delay2` | 16 | 7,181 | 8,613 | 83.4% | 4.92× | 3.53× |
+The final column is the one that matters for interpreting the speedups. It is
+the measured batch-1 speedup divided by the MAC reduction: how much of the
+arithmetic saving the hardware actually returns.
 
-Two-subject images add one CLIP image encoding (81.0 GMACs). TGS adds no network evaluations, so a K-step TGS sampler costs the same as `c-lcm-kK`.
+| Configuration | NFE | Total GMACs, single | MAC reduction | Measured speedup | Realized |
+|---|---:|---:|---:|---:|---:|
+| `a-pndm-k50-cfg5-delay11` | 102 | 42,400 | 1.00× | 1.00× | — |
+| `b-dpmpp-k10-cfg5-delay2` | 20 | 9,465 | 4.48× | 4.25× | 95% |
+| `b-dpmpp-k15-cfg5-delay3` | 30 | 13,482 | 3.14× | 3.01× | 96% |
+| `b-dpmpp-k20-cfg5-delay4` | 40 | 17,498 | 2.42× | 2.32× | 96% |
+| `c-lcm-k4-cfg1-delay1` | 4 | 3,221 | 13.16× | 8.01× | 61% |
+| `c-lcm-k6-cfg1-delay1` | 6 | 4,119 | 10.29× | 6.05× | 59% |
+| `c-lcm-k8-cfg1-delay2` | 8 | 5,016 | 8.45× | 4.87× | 58% |
+| `d-lcm-k4-cfg{1.5,2}-delay1` | 8 | 5,023 | 8.44× | 6.76× | 80% |
+| `d-lcm-k6-cfg{1.5,2}-delay1` | 12 | 6,818 | 6.22× | 5.01× | 80% |
+| `d-lcm-k8-cfg{1.5,2}-delay2` | 16 | 8,613 | 4.92× | 3.96× | 80% |
+
+Two-subject images add one CLIP image encoding (81.0 GMACs). TGS adds no
+network evaluations, so a K-step TGS sampler costs the same as `c-lcm-kK`.
 
 ## Where the latency goes
 
-We fitted Rohan's median latencies against the number of U-Net calls within each family. Each family is close to linear, with residuals below 1 ms.
+The previous draft inferred the per-call cost by fitting end-to-end latencies.
+The stage profiler now measures it directly, and the split is unambiguous.
+Figures below are medians on the L40S; the cross-hardware table further down
+shows the same conclusions on the A6000-class RTX 6000 Ada.
 
-| Family | Per U-Net call | Fixed per image |
-|---|---:|---:|
-| (b) CFG, batch 2, no adapter | 36.2 ms | 94.7 ms |
-| (c) no CFG, batch 1, unfused LoRA | 52.0 ms | 93.0 ms |
-| (d) CFG, batch 2, unfused LoRA | 56.4 ms | 97.2 ms |
+| U-Net call | Batch | Adapter | Per call, L40S |
+|---|---:|---|---:|
+| Plain, families (a) and (b) | 2 | none | 20.2 ms |
+| LCM, family (c) | 1 | unfused | 34.8 ms |
+| LCM, family (d) | 2 | unfused | 36.4 ms |
+| LCM, family (c) | 1 | **fused** | 18.5 ms |
+| LCM, family (d) | 2 | **fused** | 21.1 ms |
 
-The fitted (b) line also predicts the original configuration within 7 ms (1.941 s predicted, 1.948 s measured).
+1. **The unfused LCM-LoRA, not CFG, is what limits the LCM baselines.**
+   The realized-speedup column above says it plainly: the adapter-free
+   DPM-Solver++ family converts 95–96% of its MAC reduction into wall time,
+   while unguided LCM converts 58–61%. The adapter adds 11.8% of the MACs and
+   88% of the time: one unguided LCM call takes 34.8 ms against 20.2 ms for a
+   plain call that processes twice the batch. Almost all of that is the
+   overhead of executing the low-rank branches as separate small operations.
+2. **Fusing removes it, and costs nothing.** Fusing the adapter into the U-Net
+   weights cuts the per-call time 47% for (c) and 42% for (d), to 18.5 and
+   21.1 ms, without changing outputs beyond FP16 rounding. A fused 4-step
+   unguided call is then *faster* than a plain guided call. **Every LCM and TGS
+   latency number should be measured fused.** Comparing a fused TGS sampler
+   against these unfused baselines, or the reverse, would confound the
+   comparison with an implementation detail — and the confound is 1.9×, far
+   larger than any quality difference in this report.
+3. **At batch 1, CFG is nearly free.** Fused, guidance costs 2.6 ms per call
+   (18.5 → 21.1 ms) for twice the batch, because the second branch uses
+   otherwise idle capacity. TGS's goal of matching (d) at half the NFE removes
+   36% of MACs but would save only about 11% of fused batch-1 latency. That
+   comparison should be reported in MACs and throughput, or in a compute-bound
+   setting such as batched serving or on-device, not in batch-1 wall time on a
+   large GPU.
+4. **The fixed cost is small, and it is CPU work.** Encoding, VAE decoding and
+   the safety checker together cost about 60 ms per image and 1.43 TMACs,
+   regardless of sampler. The VAE decoder (30 ms) and safety checker (16 ms)
+   are stable GPU work. Encoding is 12–15 ms when the host has CPU to spare but
+   inflates to 76 ms for one reference and 136 ms for two when it does not: the
+   reference preprocessing in `FastComposer.encode` is CPU-bound and uncached.
+   Since each subject is reused across 30 prompts in this benchmark, caching
+   reference embeddings would remove that cost entirely from a serving setting.
+   It also means any batch-1 latency measured on a busy host is overstated, and
+   the earlier 95 ms fixed-cost estimate was contaminated this way.
 
-1. **The fixed cost dominates at few steps.** Encoding, VAE decoding and the safety checker cost about 95 ms and 1.43 TMACs per image regardless of sampler. At four steps this is 44% of MACs and 31% of latency. Cutting NFE from 102 to 4 therefore reduces total compute 13×, not 25×. A 4-step sampler cannot exceed about 20× speedup without a cheaper decoder.
-2. **The unfused LCM-LoRA, not CFG, limits the LCM baselines.** Without the adapter, latency tracks MACs: DPM-Solver++ speedups are within 6% of its MAC reductions, at about 21 TMAC/s. The LCM configurations run at 10–16 TMAC/s. One unguided LCM call takes 52 ms, versus 36 ms for a guided call of the plain U-Net, which processes twice the batch. The adapter adds only 12% of MACs, so most of its cost is likely the overhead of executing the extra low-rank branches as separate small operations. The profiling job measures the fused adapter directly.
-3. **At batch 1 on an A6000, CFG is almost free.** Guidance adds 4.4 ms to an LCM call because the second batch element uses otherwise idle GPU capacity. TGS's goal of matching (d) at half the NFE removes 36% of total MACs (5.02 to 3.22 TMACs at four steps), but would save only about 7% of batch-1 latency (0.323 s to 0.301 s). We recommend reporting that comparison in MACs and throughput, or in a compute-bound setting such as batched serving or on-device.
-4. **The LCM-LoRA should be fused for every LCM and TGS latency measurement.** Fusing removes the 47 GMACs per call and the adapter overhead without changing outputs, beyond FP16 rounding. Comparing TGS against unfused baselines, or the reverse, would confound the comparison.
+## What we built
 
-## Identity and prompt alignment
+- **Scoring** (`evaluation/score.py`). Follows FastComposer's released
+  evaluator. Identity is FaceNet (VGGFace2) cosine similarity between the
+  largest MTCNN-detected face and the reference face, clipped at zero and zero
+  when no face is detected. Prompt alignment is raw cosine similarity between
+  OpenAI CLIP ViT-L/14 embeddings of the image and the prompt without subject
+  markers. Two-subject images greedily match detected faces one-to-one to the
+  references, as in upstream's `greedy_matching`, and score the weaker subject.
+  The job resumes when resubmitted.
+- **Analysis** (`evaluation/analyze.py`). Per-configuration means with 95%
+  case-bootstrap intervals and face-detection rates, paired differences on
+  matched cases, the H0 verdicts, the efficiency table and the
+  quality-versus-NFE figure. Everything regenerates from the score files with
+  no manual steps.
+- **MAC counting** (`evaluation/macs.py`) for every network the pipeline runs,
+  including the unfused LCM-LoRA branches.
+- **Stage profiler** (`evaluation/profile.py`). Splits batch-1 latency into
+  encode, denoise, VAE decode and safety checking, and times LCM with the
+  adapter fused into the U-Net.
+- Slurm entry points, evaluation models in setup and prefetch, and unit tests
+  for matching and statistics.
 
-The scores are pending on Engaging and the analysis runs automatically. The local run of the full scoring pipeline used real reference faces and synthetic images with known answers. All configuration, H0 and efficiency tables generate from the score files without manual steps.
+Three fixes were made while running the sweep, each with its own commit.
 
-From the repository root on an Engaging login node, run the following. The first command creates the venv in your own scratch directory and caches the models (about 10 GB).
+- The stage table pooled its medians over a mixture of single- and two-subject
+  cases. Encoding runs once per reference, so that mixture is bimodal whenever
+  the host is short of CPU, and the pooled median landed in whichever cluster
+  held the middle element. The published table was non-monotonic in K as a
+  result — k8 could read faster than k6. Stage rows are now grouped by subject
+  count.
+- The efficiency and stage captions described data they no longer matched. They
+  now name the GPUs found in the records themselves.
+- Two Slurm foot-guns cost nine of the sweep's 48 shards: `nvidia-smi` aborting
+  the job under `set -e` when the device was not yet visible at process start,
+  and `--export=ALL,VAR=...`, which this site kills one second in. Both are
+  fixed in the CSAIL scripts. A partial resubmission also has to be told the
+  original shard count, or the manifest is resliced and the wrong cases are
+  written under the original directory names.
 
-```bash
-git pull
-bash cluster/setup.sh
-mkdir -p logs
-ls /home/rohand29/orcd/scratch/fastcomposer-tgs/runs/105c55d990c88525a6dbded99fb84e8bfc2e1c0a/all | wc -l   # expect 13
-sbatch --array=0-12 cluster/eval.sbatch score
-sbatch --gres=gpu:<A6000 type>:1 cluster/eval.sbatch profile
-```
+## How this run was done
 
-When both jobs finish, run the analysis on the login node. It takes a few seconds on a CPU.
+The proposal asks for batch-1 FP16 latency on an A6000. **The CSAIL vision
+cluster has five A6000 nodes and all five were down or draining for the
+duration of this run**, so that exact part could not be used. The substitutions
+are recorded in every output record:
 
-```bash
-module load miniforge/25.11.0-0 && source cluster/env.sh
-eval_dir=$TGS_WORK/eval/105c55d990c88525a6dbded99fb84e8bfc2e1c0a
-python -m evaluation.analyze --scores $eval_dir/scores \
-    --profile $(ls $eval_dir/profile/stages-*.jsonl | tail -1) --out reports/eval
-```
+- **Generation**: Titan RTX, pinned, all 34,515 images on one GPU model so the
+  latency column is interpretable. 48 shards, about 80 minutes of wall time.
+- **Scoring**: RTX 2080 Ti, 13 tasks in parallel, about three minutes per
+  configuration. The scores are hardware-independent.
+- **Stage profiling**: L40S and RTX 6000 Ada, both Ada-generation 48 GB cards
+  and the closest available analogues to an A6000.
 
-This writes `reports/eval/results.md`, `quality_vs_nfe.png` and CSV tables. If the `ls` check returns a permission error, Rohan needs to copy the tree into the team's shared directory, then set `TGS_RUN` and `TGS_DATA` before `sbatch`.
+The fusing result is the one latency conclusion that must survive the
+substitution, and it does, on both Ada-generation cards:
+
+| Hardware | Plain call, batch 2 | LCM unfused, batch 1 | LCM fused, batch 1 | Fusing saves |
+|---|---:|---:|---:|---:|
+| L40S | 20.2 ms | 34.8 ms | 18.5 ms | 47% |
+| RTX 6000 Ada | 27.0 ms | 55.7 ms | 27.1 ms | 51% |
+
+On the A6000-class card a fused batch-1 LCM call costs the same as a plain
+guided call at twice the batch, and guidance adds 0.3 ms. Anyone reproducing
+the proposal's performance table on a real A6000 should rerun
+`cluster/eval.csail.sbatch profile` there; nothing else needs to change.
 
 ## Protocol notes
 
-- Upstream's evaluator ran without the safety checker. Our sweep kept it, which blacked out 83 images. Including them would distort both metrics. They score zero identity, and in our local check a black image scored *higher* CLIP similarity to an unrelated prompt than a real face did (0.163 versus 0.126). Excluding cases flagged in any configuration keeps comparisons paired. The number of excluded cases appears in the results.
-- Upstream compares every generated image with a single reference photo per subject. Our references are the same images Rohan used for conditioning, so identity measures likeness to the conditioning photo, as in upstream.
-- Upstream's pair matching assumes exactly two detected faces. We extend it to any face count, with missing faces scoring zero. The face-detection rate is reported separately so that failures to draw two people remain distinguishable from weak likeness.
-- Intervals resample cases. With 15 subjects, they describe this benchmark, not new identities. Bootstrapping over subjects would give wider intervals.
+- Upstream's evaluator ran without the safety checker. Our sweep kept it, and
+  it blacked out 89 of 34,515 images, touching 60 distinct cases. Including
+  them would distort both metrics: they score zero identity, and a black image
+  can score *higher* CLIP similarity to an unrelated prompt than a real face
+  does. Excluding every case flagged in any configuration keeps all 13
+  configurations on identical cases. Unfiltered means are in `summary.csv`.
+- Upstream compares every generated image with a single reference photo per
+  subject. Our references are the same images used for conditioning, so
+  identity measures likeness to the conditioning photo, as upstream does.
+- Upstream's pair matching assumes exactly two detected faces. We extend it to
+  any face count, with missing faces scoring zero. Because that makes the
+  metric confound layout failure with weak likeness, the face-detection rate
+  and the identity conditional on detection are both reported, and for the LCM
+  baselines the distinction matters a great deal.
+- Intervals resample cases. With 15 subjects they describe this benchmark, not
+  new identities; bootstrapping over subjects would give wider intervals.
+- The pair split dominates the case count (2,178 against 417), so any average
+  taken across both splits is mostly a statement about pairs.
