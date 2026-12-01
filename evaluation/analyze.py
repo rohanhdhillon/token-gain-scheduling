@@ -305,7 +305,8 @@ def report(summary, paired_rows, efficiency, stages, macs, counts, figs):
             L.append(f"- `{r['config']}`, {r['split']}: identity {r['identity_verdict']}, "
                      f"prompt alignment {r['clip_text_verdict']}.")
     L += ["", "## Efficiency", "",
-          "Latency, peak memory and speedup come from Rohan's sweep records (batch 1, FP16). "
+          "Latency, peak memory and speedup are the scored sweep's own per-image records "
+          f"(batch 1, FP16, {' and '.join(sorted({g for e in efficiency for g in e['gpus']}))}). "
           "MACs count matrix multiplications, convolutions and attention per image "
           "(evaluation/macs.py); LCM rows include the unfused LCM-LoRA, as benchmarked.", "",
           "| Configuration | NFE | U-Net GMACs | Total GMACs (1 / 2 subjects) | Median latency (s) | P95 (s) "
@@ -324,8 +325,9 @@ def report(summary, paired_rows, efficiency, stages, macs, counts, figs):
     if stages:
         L += ["", "## Latency by stage", "",
               f"Median seconds per image on {stages[0]['gpu']} (evaluation/profile.py). "
-              "Encoding runs the CLIP image encoder once per reference, so rows are split by "
-              "subject count.", "",
+              "Encoding preprocesses and embeds one reference per subject, and the preprocessing "
+              "is CPU work, so rows are split by subject count: starved of CPU it scales with the "
+              "reference count, and given enough it is roughly flat.", "",
               "| Configuration | LoRA | Subjects | Encode | Denoise | Per U-Net call | VAE decode "
               "| Safety + PIL | Total |",
               "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
