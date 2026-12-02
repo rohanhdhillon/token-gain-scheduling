@@ -12,7 +12,7 @@ import time
 import torch
 from PIL import Image
 from .conditioning import MARKER
-from .config import matrix, preset
+from .config import Schedule, matrix, preset
 from .model import BASE, LCM, CLIP, FastComposer
 
 
@@ -38,6 +38,20 @@ def read_cases(file):
     return cases
 
 
+def read_schedules(file):
+    """A JSON list of {"name": ..., "gains": [...]}, as tgs.config.Schedule takes them."""
+    schedules = [Schedule(**entry) for entry in json.loads(file.read_text())]
+    if not schedules or len({s.name for s in schedules}) != len(schedules):
+        raise ValueError(f"{file} needs at least one schedule and unique names")
+    return schedules
+
+
+def same_record(old, identity):
+    """Compare as stored: JSON turns tuples (such as gain pairs) into lists."""
+    identity = json.loads(json.dumps(identity))
+    return all(old.get(k) == v for k, v in identity.items())
+
+
 def save_record(folder, image, record):
     folder.mkdir(parents=True, exist_ok=True)
     # Commit the metadata last. Missing metadata makes interrupted PNGs retryable.
@@ -53,7 +67,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest", required=True, type=Path)
     p.add_argument("--out", default=Path("runs"), type=Path)
-    p.add_argument("--method", choices=["a","b","c","d","all","smoke"], default="smoke")
+    p.add_argument("--method", choices=["a","b","c","d","tgs","all","smoke"], default="smoke")
+    p.add_argument("--schedules", type=Path, help="JSON list of gain schedules for --method tgs")
     p.add_argument("--steps", type=int)
     p.add_argument("--cfg", type=float)
     p.add_argument("--delay", type=int)
@@ -71,10 +86,12 @@ def main():
     if not 0 <= args.shard < args.shards or args.warmup < 0:
         p.error("Invalid shard or warmup")
     overrides = (args.steps, args.cfg, args.delay)
-    if args.method in ("smoke","all") and any(x is not None for x in overrides):
-        p.error("Choose one method when overriding its configuration")
-    configs = (matrix() if args.method == "all" else [preset(m) for m in "abcd"]
-               if args.method == "smoke" else [preset(args.method, *overrides)])
+    if args.method in ("smoke","all","tgs") and any(x is not None for x in overrides):
+        p.error("Overrides apply to one baseline method; schedules fix their own steps")
+    if (args.method == "tgs") != (args.schedules is not None):
+        p.error("--schedules goes with --method tgs")
+    configs = (read_schedules(args.schedules) if args.method == "tgs" else matrix() if args.method == "all"
+               else [preset(m) for m in "abcd"] if args.method == "smoke" else [preset(args.method, *overrides)])
     rows = read_cases(args.manifest)[args.shard::args.shards]
     if not rows:
         return
@@ -106,7 +123,7 @@ def main():
                     record_path = folder / "result.json"
                     if record_path.exists() and (folder / "image.png").exists():
                         old = json.loads(record_path.read_text())
-                        if any(old.get(k) != v for k,v in identity.items()):
+                        if not same_record(old, identity):
                             raise ValueError(f"Existing result differs, select a new --out: {folder}")
                         continue
                     for repeat in range(warm + 1):
@@ -116,7 +133,8 @@ def main():
                             torch.cuda.reset_peak_memory_stats(model.device)
                         start = time.perf_counter()
                         cond = model.encode(item["prompt"], refs, cfg=config.cfg > 1)
-                        latents, trace = model.sample(cond, scheduler, config, seed, args.size)
+                        latents, trace = model.sample(cond, scheduler, config, seed, args.size,
+                                                      gains=getattr(config, "gains", None))
                         image, flagged = model.image(latents)
                         if cuda:
                             torch.cuda.synchronize(model.device)

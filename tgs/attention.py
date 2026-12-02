@@ -6,9 +6,11 @@ entry ``value_hidden_states``. Key gains set where the token attends and value
 gains set what it injects. Within one cross-attention layer the output is
 exactly affine in the value gain, while the key gain acts through the softmax.
 """
+import weakref
 from torch.nn import functional as F
 
 VALUES = "value_hidden_states"
+_LAYERS = weakref.WeakKeyDictionary()
 
 
 class SplitKeyValueProcessor:
@@ -87,4 +89,8 @@ def enable_split_key_value(unet):
 
 
 def split_key_value_enabled(unet):
-    return all(isinstance(p, SplitKeyValueProcessor) for p in unet.attn_processors.values())
+    """Cheap enough to call per sample: the attention layers are found once per model."""
+    layers = _LAYERS.get(unet)
+    if layers is None:
+        layers = _LAYERS[unet] = [m for m in unet.modules() if hasattr(m, "get_processor")]
+    return all(isinstance(m.get_processor(), SplitKeyValueProcessor) for m in layers)

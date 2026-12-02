@@ -1,0 +1,142 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "config": {
+    "method": "c",
+    "steps": 4,
+    "cfg": 1.0,
+    "delay": 1
+  },
+  "seed": 42,
+  "code_revision": "ed69189b7fe03847cc6f3e7828be869c139435ef-dirty",
+  "shared_schedule": [
+    0.0,
+    2.0,
+    1.5,
+    1.0
+  ],
+  "key_gains": [
+    0.0,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "value_gains": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "diffusers": "0.43.0",
+    "transformers": "5.0.0",
+    "peft": "0.20.0"
+  },
+  "cases": {
+    "000001-p00": {
+      "prompt": "a man <|image|> wearing a red hat",
+      "checks": {
+        "baseline (c) repeated": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "delay as shared gains vs baseline (c)": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "delay as key/value pairs vs baseline (c)": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "shared schedule repeated": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "shared schedule as key/value pairs": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        }
+      },
+      "safety_flagged": [
+        "key 0, value 1.5",
+        "key 0, value 2",
+        "key 2, value 2",
+        "key 3, value 1.5",
+        "key 3, value 2"
+      ]
+    },
+    "000001-000612-p08": {
+      "prompt": "a photo of a man <|image|> and a woman <|image|> cooking a meal together",
+      "checks": {
+        "baseline (c) repeated": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "delay as shared gains vs baseline (c)": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "delay as key/value pairs vs baseline (c)": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "shared schedule repeated": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        },
+        "shared schedule as key/value pairs": {
+          "equal": true,
+          "max_abs_diff": 0.0
+        }
+      },
+      "safety_flagged": []
+    }
+  },
+  "timing_batch1_s": {
+    "unfused": {
+      "baseline (c)": {
+        "median_s": 0.1699897379730828,
+        "min_s": 0.16646449803374708,
+        "runs": 10
+      },
+      "TGS-K": {
+        "median_s": 0.17214438499649987,
+        "min_s": 0.16638250299729407,
+        "runs": 10
+      },
+      "TGS-2K, equal columns": {
+        "median_s": 0.17554317350732163,
+        "min_s": 0.1718987129861489,
+        "runs": 10
+      },
+      "TGS-2K, separate": {
+        "median_s": 0.17589194292668253,
+        "min_s": 0.17270100791938603,
+        "runs": 10
+      }
+    },
+    "fused": {
+      "baseline (c)": {
+        "median_s": 0.11701565695693716,
+        "min_s": 0.11118132504634559,
+        "runs": 10
+      },
+      "TGS-K": {
+        "median_s": 0.11802600102964789,
+        "min_s": 0.11095845501404256,
+        "runs": 10
+      },
+      "TGS-2K, equal columns": {
+        "median_s": 0.12241550005273893,
+        "min_s": 0.11559792491607368,
+        "runs": 10
+      },
+      "TGS-2K, separate": {
+        "median_s": 0.12194904952775687,
+        "min_s": 0.11780878901481628,
+        "runs": 10
+      }
+    }
+  }
+}

@@ -73,6 +73,15 @@ class KeyValueGains(unittest.TestCase):
             values_at_one = torch.stack([shared, torch.ones(4)], 1)
             self.assertFalse(torch.allclose(reference, sample(unet, cond, config, values_at_one)))
 
+    def test_delay_written_as_gains_reproduces_baselines_exactly(self):
+        unet = enable_split_key_value(tiny_unet())
+        cond = conditioning()
+        for config in (preset("c"), preset("d")):
+            baseline = sample(unet, cond, config, None)
+            delay = torch.tensor([0.] * config.delay + [1.] * (config.steps - config.delay))
+            self.assertTrue(torch.equal(baseline, sample(unet, cond, config, delay)))
+            self.assertTrue(torch.equal(baseline, sample(unet, cond, config, torch.stack([delay, delay], 1))))
+
     def test_sampler_sends_first_column_to_keys_and_second_to_values(self):
         cond = conditioning()
         gains = torch.tensor([[0., 1.], [2., .5], [1., 3.], [1.5, 1.]])

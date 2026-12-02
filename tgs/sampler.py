@@ -40,7 +40,8 @@ def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
     scheduler.set_timesteps(config.steps, device=initial_noise.device)
     ts = scheduler.timesteps
     if gains is not None:
-        gains = as_gains(gains, len(ts))
+        # One host-to-device copy per sample rather than a blocking one per step.
+        gains = as_gains(gains, len(ts)).to(initial_noise.device)
     split = gains is not None and gains.ndim == 2
     if split and hasattr(unet, "attn_processors") and not split_key_value_enabled(unet):
         raise ValueError("Separate key and value gains need tgs.attention.enable_split_key_value(unet)")

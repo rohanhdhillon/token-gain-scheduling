@@ -81,7 +81,15 @@ class Conditioning:
     negative: torch.Tensor | None = None
 
     def at_gain(self, gain):
-        return self.text + gain * (self.identity - self.text)
+        """0 is the plain word, 1 is the fused token bit for bit, above 1 extrapolates.
+
+        lerp is exact at both ends, unlike text + gain * (identity - text). It runs
+        in at least float32 so fp16 models keep the gain's precision.
+        """
+        work = torch.promote_types(self.text.dtype, torch.float32)
+        if torch.is_tensor(gain):
+            gain = gain.to(self.text.device, work)
+        return torch.lerp(self.text.to(work), self.identity.to(work), gain).to(self.text.dtype)
 
 
 def restore(module, checkpoint, prefix):

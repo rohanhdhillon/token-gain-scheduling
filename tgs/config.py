@@ -1,6 +1,7 @@
 """Experiment definitions. Delays count actual U-Net calls, starting at zero."""
 from dataclasses import dataclass
 import math
+import re
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,45 @@ class Baseline:
     @property
     def key(self):
         return f"{self.method}-{self.scheduler}-k{self.steps}-cfg{self.cfg:g}-delay{self.delay}"
+
+
+@dataclass(frozen=True)
+class Schedule:
+    """Token-Gain Scheduling: single-pass LCM sampling with per-step subject-token gains.
+
+    gains holds one shared gain per step, or one (key, value) pair per step for
+    TGS-2K. The gains replace both CFG and the delay, so cfg is 1 and delay is unused.
+    """
+    name: str
+    gains: tuple
+    method: str = "tgs"
+    cfg: float = 1.0
+    delay: int = 0
+
+    def __post_init__(self):
+        if not re.fullmatch(r"[A-Za-z0-9_.]+", self.name):
+            raise ValueError("schedule names may use letters, digits, '_' and '.' only")
+        rows = [tuple(g) if isinstance(g, (list, tuple)) else (g,) for g in self.gains]
+        if not rows or len({len(r) for r in rows}) != 1 or len(rows[0]) not in (1, 2):
+            raise ValueError("give one gain or one (key, value) pair per step, the same form at every step")
+        if not all(isinstance(x, (int, float)) and math.isfinite(x) for r in rows for x in r):
+            raise ValueError("gains must be finite numbers")
+        if self.method != "tgs" or self.cfg != 1:
+            raise ValueError("schedules are single-pass: method 'tgs' with cfg 1")
+        object.__setattr__(self, "gains", tuple(tuple(map(float, r)) if len(r) == 2 else float(r[0])
+                                                for r in rows))
+
+    @property
+    def steps(self):
+        return len(self.gains)
+
+    @property
+    def scheduler(self):
+        return "lcm"
+
+    @property
+    def key(self):
+        return f"tgs-lcm-k{self.steps}-{self.name}"
 
 
 def preset(method, steps=None, cfg=None, delay=None):
