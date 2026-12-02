@@ -1,0 +1,114 @@
+{
+ "c-lcm-k4-cfg1-delay1": {
+  "orders": [
+   {
+    "order": "as listed",
+    "n": 2205,
+    "both": 0.8013605442176871,
+    "second_lost": 0.11428571428571428,
+    "first_lost": 0.07392290249433106,
+    "first_twice": 0.0036281179138321997,
+    "second_twice": 0.005442176870748299
+   },
+   {
+    "order": "swapped",
+    "n": 2205,
+    "both": 0.781859410430839,
+    "second_lost": 0.14603174603174604,
+    "first_lost": 0.060770975056689346,
+    "first_twice": 0.011337868480725623,
+    "second_twice": 0.0009070294784580499
+   }
+  ],
+  "consistency": {
+   "cases": 2205,
+   "both_orders_lose_one": 214,
+   "same_slot": 69,
+   "same_person": 145
+  }
+ },
+ "tgs-lcm-k4-k1.5": {
+  "orders": [
+   {
+    "order": "as listed",
+    "n": 2205,
+    "both": 0.6145124716553289,
+    "second_lost": 0.3047619047619048,
+    "first_lost": 0.06213151927437642,
+    "first_twice": 0.10839002267573696,
+    "second_twice": 0.0045351473922902496
+   },
+   {
+    "order": "swapped",
+    "n": 2205,
+    "both": 0.6312925170068027,
+    "second_lost": 0.2925170068027211,
+    "first_lost": 0.05759637188208617,
+    "first_twice": 0.09750566893424037,
+    "second_twice": 0.0045351473922902496
+   }
+  ],
+  "consistency": {
+   "cases": 2205,
+   "both_orders_lose_one": 369,
+   "same_slot": 224,
+   "same_person": 145
+  }
+ },
+ "tgs-lcm-k4-k2": {
+  "orders": [
+   {
+    "order": "as listed",
+    "n": 2205,
+    "both": 0.3945578231292517,
+    "second_lost": 0.5151927437641723,
+    "first_lost": 0.05442176870748299,
+    "first_twice": 0.291609977324263,
+    "second_twice": 0.005442176870748299
+   },
+   {
+    "order": "swapped",
+    "n": 2205,
+    "both": 0.435827664399093,
+    "second_lost": 0.4684807256235828,
+    "first_lost": 0.05895691609977324,
+    "first_twice": 0.2417233560090703,
+    "second_twice": 0.010884353741496598
+   }
+  ],
+  "consistency": {
+   "cases": 2205,
+   "both_orders_lose_one": 654,
+   "same_slot": 500,
+   "same_person": 154
+  }
+ },
+ "tgs-lcm-k4-soft0.5": {
+  "orders": [
+   {
+    "order": "as listed",
+    "n": 2205,
+    "both": 0.8485260770975057,
+    "second_lost": 0.08571428571428572,
+    "first_lost": 0.05623582766439909,
+    "first_twice": 0.009977324263038548,
+    "second_twice": 0.004081632653061225
+   },
+   {
+    "order": "swapped",
+    "n": 2205,
+    "both": 0.8390022675736961,
+    "second_lost": 0.10657596371882086,
+    "first_lost": 0.048072562358276644,
+    "first_twice": 0.0072562358276643995,
+    "second_twice": 0.0018140589569160999
+   }
+  ],
+  "consistency": {
+   "cases": 2205,
+   "both_orders_lose_one": 123,
+   "same_slot": 46,
+   "same_person": 77
+  }
+ }
+}

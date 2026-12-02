@@ -1,0 +1,5 @@
+[
+  {"name": "delay1", "gains": [0, 1]},
+  {"name": "soft0.5", "gains": [0.5, 1]},
+  {"name": "soft_v", "gains": [[1, 0.5], [1, 1]]}
+]
