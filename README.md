@@ -104,6 +104,27 @@ The `evaluation` package scores images, counts MACs, profiles latency by stage a
 
 Scoring follows upstream FastComposer's evaluator: MTCNN and FaceNet (VGGFace2) identity similarity, clipped at zero and zero without a face, and raw cosine similarity with OpenAI CLIP ViT-L/14 for prompt alignment. Two-subject images greedily match detected faces to references and keep the weaker subject. The analysis drops cases that the safety checker blacked out in any configuration and reports 95% case-bootstrap intervals and paired differences. The `score` job resumes when resubmitted. Set `TGS_RUN`, `TGS_DATA` or `TGS_EVAL` to change its inputs or output.
 
+### Who is in the picture
+
+The identity score keeps one number per image, so a missing person, a merged face, a duplicated subject and a weak likeness look alike. `python -m evaluation.faces` (GPU, same arguments as `evaluation.score`) records every detected face with its box, probability, visible area and FaceNet similarity to all 15 references; face 0 is the face `evaluation.score` uses. `python -m evaluation.failures --faces <eval>/faces` (CPU) then classifies each image: both present, merged, duplicated, one missing (the other unrecognizable or not drawn), neither, no face or safety-flagged, with a recognition threshold calibrated as the equal-error point on single-subject images, or fixed with `--tau` so separate runs classify alike. Flagged images stay a class unless `--drop-flagged` is given, because strong gains trigger the checker systematically. It also reports face area, the share of the image covered by the largest detected face (the two largest for two subjects), which shows when a schedule trades the scene for bigger faces.
+
+## Gain schedules
+
+`--method tgs --schedules FILE` runs named per-step gain schedules from a JSON list, with the same cases, seeds, records and resumption as the baselines. A schedule gives one shared gain per step (TGS-K) or a `[key, value]` pair per step (TGS-2K); it uses the LCM-LoRA, one pass per step and no CFG, and its output folder is `tgs-lcm-k<K>-<name>`.
+
+```json
+[{"name": "k1.5", "gains": [[0, 0], [1.5, 1], [1.5, 1], [1.5, 1]]},
+ {"name": "g1.25", "gains": [0, 1.25, 1.25, 1.25]}]
+```
+
+The binary delay written as gains, `[0, 1, 1, 1]` at K = 4, reproduces baseline (c) bit for bit. `cluster/ablation.sbatch generate` runs the hand-set ablation in `experiments/schedules/handset.json` together with baselines (c) and (d) on the same GPU; `cluster/ablation.sbatch score` scores it (`all` does both in one job), and `python -m experiments.ablation --scores <eval>/scores --schedules <file>` writes tables, paired tests against (c) and (d), and the identity–alignment figure. The variables `STEPS`, `SCHEDULES`, `NAME`, `MANIFEST` and `BASELINES` select another K, schedule file, manifest or baseline set; `experiments/schedules/` also holds K = 4 variants of the first two steps (`k4_delay.json`, `k4_soft.json`), the swapped-order set (`swapped.json`) and K = 2 and K = 8 schedules (`k2.json`, `k8.json`). `cluster/kv_grid.sbatch` runs the real-model exactness checks, the key × value gain grid and the timing in about a minute.
+
+`python -m experiments.swap` writes an order-swapped copy of the two-subject cases (same people, template and seed, the other person named first), and `python -m experiments.order` compares a run with its swapped twin: when a subject goes missing, does it follow its position in the prompt or its identity? `python -m experiments.gallery` draws a seeded random grid of cases across configurations. `python -m experiments.first_step` plots two-subject presence, prompt alignment and face area against the first step's identity gain, from the tables above. `python -m experiments.switch_time` plots who is in two-subject images against the timestep at which identity switches on, across step counts.
+
+## Demo
+
+`pip install -r demo/requirements.txt`, then `python -m demo.app` serves a Gradio page at http://127.0.0.1:7860. Upload one or two face photos and name each person with a word like *man* or *woman*, in photo order; the app inserts the markers, samples in K single-pass steps with adjustable key and value gains, and can run original FastComposer (102 U-Net evaluations) on the same seed for comparison. On Engaging, `sbatch cluster/demo.sbatch serve` runs it on a GPU node and prints the SSH tunnel command; `smoke` instead generates test images headlessly.
+
 ## Teammate integration
 
 `FastComposer.encode(prompt, references, cfg=False)` returns the text-only and identity-conditioned tensors, plus the exact subject token positions. `FastComposer.configure(config)` selects the adapter and returns a fresh scheduler. For differentiable sampling, use the Python API outside inference mode.
@@ -122,7 +143,7 @@ latents, trace = model.sample(cond, sched, cfg, seed=42, gains=g)
 pixels = model.decode(latents)
 ```
 
-Pass `on_step(i, t, x, embedding)` to capture a matched latent for affine or finite-difference probes. Supplying gains replaces the baseline's binary delay. The backbone stays frozen. Schedule training is a downstream extension.
+Pass `on_step(i, t, x, embedding)` to capture a matched latent for affine or finite-difference probes. Supplying gains replaces the baseline's binary delay; gain 0 is the plain word and gain 1 is the fused token exactly. The backbone stays frozen. Schedule training is a downstream extension.
 
 ### Separate key and value gains (TGS-2K)
 
