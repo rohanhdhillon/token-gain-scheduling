@@ -17,11 +17,23 @@ ArcFace, CLIP, and FastComposer weights are frozen; gradients pass through their
 - Identity training network: `w600k_r50.onnx` from the official [InsightFace buffalo_l model pack](https://github.com/deepinsight/insightface/releases/tag/model-zoo). The pack SHA-256 used for this experiment was `80ffe37d8a5940d59a7384c201a2a38d4741f2f3c51eef46ebb28218a7b0ca2f`. Place the extracted ONNX file at `$TGS_WORK/arcface/model/w600k_r50.onnx`.
 - CLIP model: `openai/clip-vit-large-patch14`, fetched by Hugging Face into `$HF_HOME` before running offline GPU jobs. FastComposer and LCM-LoRA checkpoint IDs are in `tgs/model.py`.
 
-Large archives, pretrained weights, checkpoints, generated images, and individual image scores are intentionally outside Git. On Engaging, the completed run used `$HOME/orcd/scratch/fastcomposer-tgs` as `TGS_WORK`.
+Large archives, pretrained weights, checkpoints, and generated images remain outside Git. Per-image scores and training logs are small, but remain on Engaging scratch because the cluster login was unavailable when this repository update was prepared. The committed aggregates, confidence intervals, schedules, and plots are sufficient to inspect the reported result. On Engaging, the completed run used `$HOME/orcd/scratch/fastcomposer-tgs` as `TGS_WORK`.
 
 ## Reproduce on Engaging
 
-From the repository root, install dependencies and prepare evaluation references using `bash cluster/setup.sh`. Place the FFHQ archive contents and the ArcFace ONNX file at the paths above. Prefetch CLIP ViT-L/14 with Hugging Face before the offline jobs. Then:
+From the repository root, install dependencies, prefetch the Hugging Face models (including CLIP), and prepare evaluation references using `bash cluster/setup.sh`. Then fetch the FFHQ archive and place the ArcFace ONNX file at the paths above:
+
+```bash
+source cluster/env.sh
+mkdir -p "$TGS_WORK/training-data" "$TGS_WORK/arcface/model"
+hf download mit-han-lab/ffhq-fastcomposer ffhq_fastcomposer.tgz --repo-type dataset --local-dir "$TGS_WORK/training-data"
+tar -xzf "$TGS_WORK/training-data/ffhq_fastcomposer.tgz" -C "$TGS_WORK/training-data"
+curl -L -o "$TGS_WORK/arcface/buffalo_l.zip" https://github.com/deepinsight/insightface/releases/download/model-zoo/buffalo_l.zip
+echo '80ffe37d8a5940d59a7384c201a2a38d4741f2f3c51eef46ebb28218a7b0ca2f  '"$TGS_WORK/arcface/buffalo_l.zip" | sha256sum -c -
+unzip -j -q "$TGS_WORK/arcface/buffalo_l.zip" '*w600k_r50.onnx' -d "$TGS_WORK/arcface/model"
+```
+
+Then train the gain schedules:
 
 ```bash
 mkdir -p logs
