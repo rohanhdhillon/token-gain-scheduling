@@ -17,7 +17,7 @@ ArcFace, CLIP, and FastComposer weights are frozen; gradients pass through their
 - Identity training network: `w600k_r50.onnx` from the official [InsightFace buffalo_l model pack](https://github.com/deepinsight/insightface/releases/tag/model-zoo). The pack SHA-256 used for this experiment was `80ffe37d8a5940d59a7384c201a2a38d4741f2f3c51eef46ebb28218a7b0ca2f`. Place the extracted ONNX file at `$TGS_WORK/arcface/model/w600k_r50.onnx`.
 - CLIP model: `openai/clip-vit-large-patch14`, fetched by Hugging Face into `$HF_HOME` before running offline GPU jobs. FastComposer and LCM-LoRA checkpoint IDs are in `tgs/model.py`.
 
-Large archives, pretrained weights, checkpoints, and generated images remain outside Git. Per-image scores and training logs are small, but remain on Engaging scratch because the cluster login was unavailable when this repository update was prepared. The committed aggregates, confidence intervals, schedules, and plots are sufficient to inspect the reported result. On Engaging, the completed run used `$HOME/orcd/scratch/fastcomposer-tgs` as `TGS_WORK`.
+Large archives, pretrained weights, and generated images remain outside Git. The small per-image score files, training logs, run metadata, and trained gain checkpoints are committed under [`reports/learned_gains/raw`](../reports/learned_gains/raw). On Engaging, the completed run used `$HOME/orcd/scratch/fastcomposer-tgs` as `TGS_WORK`.
 
 ## Reproduce on Engaging
 
@@ -51,6 +51,15 @@ sbatch --export=ALL,SCHEDULES=reports/learned_gains/schedules.json,SHARDS=4 --ar
 sbatch --array=0-2%3 cluster/learned_eval.sbatch score
 ```
 
-Wait for all generation jobs to finish before scoring. These jobs use `$TGS_WORK/data/full.jsonl` and write images to `$TGS_WORK/real-training/eval-images` and score JSONL to `$TGS_WORK/real-training/eval-scores`. Baseline (c), the unguided 4-NFE LCM sampler, and baseline (d), CFG 1.5 at 8 NFE, can be generated and scored with the existing baseline jobs. `python -m experiments.ablation --scores <directory-containing-all-five-score-jsonl-files> --schedules reports/learned_gains/schedules.json --out <report-directory>` reproduces the tables and plot. Use identical case IDs and seeds for paired comparisons.
+Wait for all generation jobs to finish before scoring. These jobs use `$TGS_WORK/data/full.jsonl` and write images to `$TGS_WORK/real-training/eval-images` and score JSONL to `$TGS_WORK/real-training/eval-scores`. Baseline (c), the unguided 4-NFE LCM sampler, and baseline (d), CFG 1.5 at 8 NFE, can be generated and scored with the existing baseline jobs. The committed raw score files can reproduce the tables and plot without Engaging access:
+
+```bash
+python -m experiments.ablation \
+  --scores reports/learned_gains/raw/eval-scores \
+  --schedules reports/learned_gains/schedules.json \
+  --out /tmp/learned-gain-analysis
+```
+
+Use identical case IDs and seeds for paired comparisons.
 
 The final evaluation metric differs from the training identity loss: `evaluation.score` uses FaceNet, assigning two-person identity the lower of the two matched faces (and zero if a person is missing); prompt alignment is CLIP image–text cosine similarity. Quality means exclude images flagged by any compared method. See [the report](../reports/learned_gains/README.md) for counts and limitations.

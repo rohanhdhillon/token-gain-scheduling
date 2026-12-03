@@ -30,7 +30,9 @@ Starting gains were `[0, 1.21, 1, 1]`; all four values were optimized. Exact val
 - [`summary.csv`](summary.csv), [`paired.csv`](paired.csv): machine-readable aggregates.
 - [`identity_vs_alignment.png`](identity_vs_alignment.png): identity–alignment plot.
 - [`schedules.json`](schedules.json): exact schedules accepted by `tgs.run`.
+- [`raw/eval-scores`](raw/eval-scores): all 2,655 per-image FaceNet and CLIP scores for each of the five compared methods.
+- [`raw/31387834`](raw/31387834), [`raw/31387836`](raw/31387836), [`raw/31387837`](raw/31387837): 1,000-update training logs, run metadata, exact exported gains, and small optimizer checkpoints for λ = 0.5, 1, and 2.
 
 The 1,000 training examples per λ came from FFHQ, with ArcFace screening against the 15 evaluation faces because the archive has no identity labels. That does not establish strict identity-disjointness. The published FastComposer checkpoint had already been trained on FFHQ by its authors. The λ = 1 result was selected from a sweep evaluated on these same cases; the intervals are descriptive and are not adjusted for selection. Generation hardware differed between the existing baseline images and these learned images, though the evaluation cases, seeds, and scoring protocol matched. Learned K = 2, K = 8, and learned separate key/value (TGS-2K) ablations were not run; other team reports cover nonlearned schedules at those settings.
 
-The raw per-image score JSONL and training logs remain in Brian's Engaging scratch directory; they could not be copied while the cluster login was unavailable. The aggregate CSVs, full paired analysis, schedules, and plot are committed here.
+The raw score files reproduce all 10 rows of `summary.csv` through `python -m experiments.ablation`; this was checked after copying from Engaging. Generated image files and large pretrained model artifacts remain on Engaging scratch or at their linked official sources.

@@ -1,0 +1,11 @@
+{
+  "updates": 1000,
+  "rejected": 1,
+  "lambda_clip": 0.5,
+  "elapsed_s": 350.1147379530594,
+  "gpu": "NVIDIA L40S",
+  "data": "/home/briansun/orcd/scratch/fastcomposer-tgs/training-data/ffhq_wild_files",
+  "arcface": "/home/briansun/orcd/scratch/fastcomposer-tgs/arcface/model/w600k_r50.onnx",
+  "size": 512,
+  "trainable_steps": 4
+}
