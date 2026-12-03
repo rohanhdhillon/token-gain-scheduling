@@ -14,6 +14,10 @@ We generated and scored all 2,655 evaluation cases for each schedule: 450 single
 
 The λ = 1 schedule improved two-person identity versus CFG 1.5 by **0.023** (paired 95% case-bootstrap CI **0.015 to 0.032**) at half the NFE, while prompt alignment decreased by **0.009** (CI **−0.010 to −0.007**). Single-person identity was effectively the same as CFG (difference −0.002, CI −0.011 to 0.008), but single-person CLIP alignment was lower by 0.011. The λ = 0.5 schedule performed poorly, particularly on pairs. The tested gain schedules therefore show an identity–alignment tradeoff, not a uniform quality improvement.
 
+### What drives the two-person gain
+
+The two-person identity metric assigns zero when either person has no matched face. On the 2,161 common unflagged pair cases, the detector found at least two faces in 94.3% of learned λ = 1 images versus 88.3% of CFG images: a 6.0 percentage-point difference (95% bootstrap CI, resampling the 105 subject pairs, 4.6 to 7.4 points). There were 199 cases with two faces only in the learned image and 70 with two faces only in the CFG image. Among the 1,838 cases where both methods produced at least two faces, the FaceNet identity difference was −0.003 (pair-resampled CI −0.013 to 0.006), providing no evidence that the learned schedule improved likeness conditional on both faces being present. Detecting two faces does not itself prove that they are the correct two identities. This breakdown is exploratory; the original +0.023 paired identity difference also remains positive when resampling by subject pair (CI 0.011 to 0.035).
+
 ## Learned schedules
 
 Starting gains were `[0, 1.21, 1, 1]`; all four values were optimized. Exact values are in [`schedules.json`](schedules.json).
