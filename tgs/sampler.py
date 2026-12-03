@@ -25,7 +25,7 @@ def as_gains(gains, steps):
 
 
 def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
-            gains=None, on_step=None):
+            gains=None, on_step=None, backprop_steps=None):
     """Accepts unscaled standard-normal noise and preserves gradients to gains.
 
     Gains replace the binary delay. Shape (K,) applies one gain to the subject
@@ -39,6 +39,9 @@ def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
     """
     scheduler.set_timesteps(config.steps, device=initial_noise.device)
     ts = scheduler.timesteps
+    if backprop_steps is not None and not 1 <= backprop_steps <= len(ts):
+        raise ValueError("backprop_steps must be between 1 and the number of scheduler iterations")
+    first_grad_step = len(ts) - (backprop_steps or len(ts))
     if gains is not None:
         # One host-to-device copy per sample rather than a blocking one per step.
         gains = as_gains(gains, len(ts)).to(initial_noise.device)
@@ -54,26 +57,38 @@ def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
         kwargs["generator"] = generator
     nfe = 0
     for i, timestep in enumerate(ts):
-        values = None
-        if gains is None:
-            cond = conditioning.text if i < config.delay else conditioning.identity
-        elif split:
-            cond, values = conditioning.at_gain(gains[i, 0]), conditioning.at_gain(gains[i, 1])
-        else:
-            cond = conditioning.at_gain(gains[i])
-        inputs = torch.cat([latents, latents]) if cfg else latents
-        inputs = scheduler.scale_model_input(inputs, timestep)
-        embeds = torch.cat([conditioning.negative, cond]) if cfg else cond
-        extra = {}
-        if split:
-            extra["cross_attention_kwargs"] = {
-                VALUES: torch.cat([conditioning.negative, values]) if cfg else values}
-        if on_step is not None:
-            on_step(i, timestep, inputs[-latents.shape[0]:], (cond, values) if split else cond)
-        noise = unet(inputs, timestep, encoder_hidden_states=embeds, **extra).sample
-        nfe += inputs.shape[0] // latents.shape[0]
-        if cfg:
-            unconditional, conditional = noise.chunk(2)
-            noise = unconditional + config.cfg * (conditional - unconditional)
-        latents = scheduler.step(noise, timestep, latents, **kwargs).prev_sample
+        # The fixed text-only prefix needs no graph. Later steps retain gradients
+        # through the frozen U-Net and scheduler to the learnable gain scalars.
+        with torch.set_grad_enabled(torch.is_grad_enabled() and i >= first_grad_step):
+            latents = latents.detach() if i == first_grad_step and i else latents
+            latents, used = _step(unet, scheduler, latents, conditioning, config,
+                                  kwargs, timestep, i, gains, split, cfg, on_step)
+        nfe += used
     return latents, Trace(ts.detach().cpu().tolist(), len(ts), nfe)
+
+
+def _step(unet, scheduler, latents, conditioning, config, kwargs, timestep, i,
+          gains, split, cfg, on_step):
+    values = None
+    if gains is None:
+        cond = conditioning.text if i < config.delay else conditioning.identity
+    elif split:
+        cond, values = conditioning.at_gain(gains[i, 0]), conditioning.at_gain(gains[i, 1])
+    else:
+        cond = conditioning.at_gain(gains[i])
+    inputs = torch.cat([latents, latents]) if cfg else latents
+    inputs = scheduler.scale_model_input(inputs, timestep)
+    embeds = torch.cat([conditioning.negative, cond]) if cfg else cond
+    extra = {}
+    if split:
+        extra["cross_attention_kwargs"] = {
+            VALUES: torch.cat([conditioning.negative, values]) if cfg else values}
+    if on_step is not None:
+        on_step(i, timestep, inputs[-latents.shape[0]:], (cond, values) if split else cond)
+    noise = unet(inputs, timestep, encoder_hidden_states=embeds, **extra).sample
+    nfe = inputs.shape[0] // latents.shape[0]
+    if cfg:
+        unconditional, conditional = noise.chunk(2)
+        noise = unconditional + config.cfg * (conditional - unconditional)
+    latents = scheduler.step(noise, timestep, latents, **kwargs).prev_sample
+    return latents, nfe

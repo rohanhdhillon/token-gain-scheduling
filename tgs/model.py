@@ -85,7 +85,8 @@ class FastComposer:
             negative = self.pipe.text_encoder(ids).last_hidden_state
         return Conditioning(text, fused, tuple(pos), negative)
 
-    def sample(self, cond, scheduler, config, seed, size=512, gains=None, on_step=None):
+    def sample(self, cond, scheduler, config, seed, size=512, gains=None, on_step=None,
+               backprop_steps=None):
         # A CPU generator gives identical initial noise for each matched case.
         # Diffusers' LCM scheduler also accepts it for its stochastic reinjections.
         generator = torch.Generator(device="cpu").manual_seed(seed)
@@ -94,7 +95,8 @@ class FastComposer:
             raise ValueError(f"size must be a positive multiple of {scale}")
         shape = (1, self.pipe.unet.config.in_channels, size // scale, size // scale)
         initial = torch.randn(shape, generator=generator, dtype=torch.float32).to(self.device, self.dtype)
-        return denoise(self.pipe.unet, scheduler, initial, cond, config, generator, gains, on_step)
+        return denoise(self.pipe.unet, scheduler, initial, cond, config, generator, gains, on_step,
+                       backprop_steps=backprop_steps)
 
     def decode(self, latents):
         """Differentiable VAE output in [-1,1] nominal range for downstream losses."""

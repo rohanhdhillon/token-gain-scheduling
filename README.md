@@ -1,5 +1,7 @@
 # FastComposer baselines for Token-Gain Scheduling
 
+The completed K = 4 learned-gain experiment, its data setup, and rerun instructions are in [Learning TGS gains](tgs/TRAINING.md). Its schedules, scores, paired comparisons, and figure are in [the learned-gain report](reports/learned_gains/README.md).
+
 Generate matched, personalized SD 1.5 images for the four baselines in the MIT TGS proposal. All methods use the published FastComposer U-Net, text encoder, CLIP vision encoder and post-fusion MLP. Only the LCM methods attach the pretrained SD 1.5 LCM-LoRA. The decoder is the original SD 1.5 VAE, as in the upstream inference script.
 
 | Method | Scheduler | Requested steps in the sweep | External CFG |
