@@ -91,6 +91,20 @@ class Conditioning:
             gain = gain.to(self.text.device, work)
         return torch.lerp(self.text.to(work), self.identity.to(work), gain).to(self.text.dtype)
 
+    def at_gains(self, gains):
+        """One gain per subject, in prompt order: each subject token takes its own gain.
+
+        A one-subject prompt uses the first gain. Other tokens are the same in both
+        embeddings, so their weight (1) does not matter.
+        """
+        if len(gains) < len(self.positions):
+            raise ValueError(f"Expected at least {len(self.positions)} per-subject gains, got {len(gains)}")
+        work = torch.promote_types(self.text.dtype, torch.float32)
+        weight = torch.ones(self.text.shape[:-1] + (1,), dtype=work, device=self.text.device)
+        for position, gain in zip(self.positions, gains):
+            weight[..., position, :] = gain.to(self.text.device, work) if torch.is_tensor(gain) else gain
+        return torch.lerp(self.text.to(work), self.identity.to(work), weight).to(self.text.dtype)
+
 
 def restore(module, checkpoint, prefix):
     """Strict component loading, ignoring only regenerated CLIP position IDs."""

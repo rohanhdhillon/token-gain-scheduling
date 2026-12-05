@@ -24,13 +24,28 @@ def as_gains(gains, steps):
     return gains
 
 
+def as_subject_gains(gains, steps):
+    """Return shape (steps, subjects): one gain per subject, in prompt order, at every step."""
+    if len(gains) != steps:
+        raise ValueError(f"Expected {steps} rows of per-subject gains, one per actual scheduler iteration")
+    if not torch.is_tensor(gains):
+        rows = [row if isinstance(row, (list, tuple)) else (row,) for row in gains]
+        gains = torch.tensor([[float(x) for x in row] for row in rows], dtype=torch.float32)
+    if gains.ndim != 2 or gains.shape[0] != steps or gains.shape[1] < 1:
+        raise ValueError(f"Per-subject gains must have shape ({steps}, subjects)")
+    return gains
+
+
 def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
-            gains=None, on_step=None, backprop_steps=None):
+            gains=None, on_step=None, backprop_steps=None, per_subject=False):
     """Accepts unscaled standard-normal noise and preserves gradients to gains.
 
     Gains replace the binary delay. Shape (K,) applies one gain to the subject
     token's keys and values. Shape (K, 2) holds separate key and value gains and
     needs tgs.attention.enable_split_key_value(unet), which FastComposer applies.
+
+    With per_subject, gains have shape (K, subjects) instead: each subject token takes
+    its own shared gain at each step, in prompt order.
 
     A hook receives (zero_based_step, timestep, scaled_conditional_input, embedding)
     immediately before the U-Net call. Under separate gains the embedding is a
@@ -44,8 +59,11 @@ def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
     first_grad_step = len(ts) - (backprop_steps or len(ts))
     if gains is not None:
         # One host-to-device copy per sample rather than a blocking one per step.
-        gains = as_gains(gains, len(ts)).to(initial_noise.device)
-    split = gains is not None and gains.ndim == 2
+        parse = as_subject_gains if per_subject else as_gains
+        gains = parse(gains, len(ts)).to(initial_noise.device)
+    elif per_subject:
+        raise ValueError("per_subject needs gains")
+    split = gains is not None and gains.ndim == 2 and not per_subject
     if split and hasattr(unet, "attn_processors") and not split_key_value_enabled(unet):
         raise ValueError("Separate key and value gains need tgs.attention.enable_split_key_value(unet)")
     cfg = config.cfg > 1
@@ -62,18 +80,20 @@ def denoise(unet, scheduler, initial_noise, conditioning, config, generator,
         with torch.set_grad_enabled(torch.is_grad_enabled() and i >= first_grad_step):
             latents = latents.detach() if i == first_grad_step and i else latents
             latents, used = _step(unet, scheduler, latents, conditioning, config,
-                                  kwargs, timestep, i, gains, split, cfg, on_step)
+                                  kwargs, timestep, i, gains, split, cfg, on_step, per_subject)
         nfe += used
     return latents, Trace(ts.detach().cpu().tolist(), len(ts), nfe)
 
 
 def _step(unet, scheduler, latents, conditioning, config, kwargs, timestep, i,
-          gains, split, cfg, on_step):
+          gains, split, cfg, on_step, per_subject=False):
     values = None
     if gains is None:
         cond = conditioning.text if i < config.delay else conditioning.identity
     elif split:
         cond, values = conditioning.at_gain(gains[i, 0]), conditioning.at_gain(gains[i, 1])
+    elif per_subject:
+        cond = conditioning.at_gains(gains[i])
     else:
         cond = conditioning.at_gain(gains[i])
     inputs = torch.cat([latents, latents]) if cfg else latents

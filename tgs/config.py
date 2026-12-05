@@ -35,13 +35,16 @@ class Schedule:
     """Token-Gain Scheduling: single-pass LCM sampling with per-step subject-token gains.
 
     gains holds one shared gain per step, or one (key, value) pair per step for
-    TGS-2K. The gains replace both CFG and the delay, so cfg is 1 and delay is unused.
+    TGS-2K. With per_subject, each step instead holds one shared gain per subject, in
+    prompt order (a one-subject prompt uses the first). The gains replace both CFG and
+    the delay, so cfg is 1 and delay is unused.
     """
     name: str
     gains: tuple
     method: str = "tgs"
     cfg: float = 1.0
     delay: int = 0
+    per_subject: bool = False
 
     def __post_init__(self):
         if not re.fullmatch(r"[A-Za-z0-9_.]+", self.name):

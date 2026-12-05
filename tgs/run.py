@@ -46,6 +46,26 @@ def read_schedules(file):
     return schedules
 
 
+def noise_seed(seed, case_id, noise="shared"):
+    """The generator seed for one image. Shared noise starts every case of a seed from the same latent;
+    per-case noise derives a seed from (seed, case), so cases differ but every configuration still sees the
+    same noise for the same case and seed."""
+    if noise == "shared":
+        return seed
+    if noise != "per-case":
+        raise ValueError(f"Unknown noise mode {noise}")
+    return int.from_bytes(sha256(f"{seed}/{case_id}".encode()).digest()[:8], "big") >> 1
+
+
+def record_config(config):
+    """The configuration as stored in each result.json. per_subject appears only when set, so records of
+    every other schedule stay identical to those written before the option existed."""
+    out = asdict(config)
+    if not out.get("per_subject", True):
+        out.pop("per_subject")
+    return out
+
+
 def same_record(old, identity):
     """Compare as stored: JSON turns tuples (such as gain pairs) into lists."""
     identity = json.loads(json.dumps(identity))
@@ -73,6 +93,8 @@ def main():
     p.add_argument("--cfg", type=float)
     p.add_argument("--delay", type=int)
     p.add_argument("--seed", type=int, nargs="+", default=[42])
+    p.add_argument("--noise", choices=["shared", "per-case"], default="shared",
+                   help="shared: every case of a seed starts from the same noise; per-case: each case gets its own")
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--device", default="cuda")
@@ -116,10 +138,12 @@ def main():
                 for seed in args.seed:
                     folder = args.out / config.key / item["id"] / str(seed)
                     identity = dict(case=item, reference_sha256=ref_hashes, seed=seed,
-                                    config=asdict(config), size=args.size, base=args.base,
+                                    config=record_config(config), size=args.size, base=args.base,
                                     checkpoint=model.checkpoint, adapter=args.adapter if config.scheduler=="lcm" else None,
                                     vision_config=args.vision_config, dtype=str(dtype), gpu=hardware,
                                     versions=versions, code_revision=os.environ.get("TGS_REVISION","local"))
+                    if args.noise != "shared":  # only when set, so earlier records stay identical
+                        identity["noise"] = args.noise
                     record_path = folder / "result.json"
                     if record_path.exists() and (folder / "image.png").exists():
                         old = json.loads(record_path.read_text())
@@ -133,8 +157,10 @@ def main():
                             torch.cuda.reset_peak_memory_stats(model.device)
                         start = time.perf_counter()
                         cond = model.encode(item["prompt"], refs, cfg=config.cfg > 1)
-                        latents, trace = model.sample(cond, scheduler, config, seed, args.size,
-                                                      gains=getattr(config, "gains", None))
+                        latents, trace = model.sample(cond, scheduler, config,
+                                                      noise_seed(seed, item["id"], args.noise), args.size,
+                                                      gains=getattr(config, "gains", None),
+                                                      per_subject=getattr(config, "per_subject", False))
                         image, flagged = model.image(latents)
                         if cuda:
                             torch.cuda.synchronize(model.device)
