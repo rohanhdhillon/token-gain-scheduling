@@ -1,0 +1,8 @@
+[
+  {"name": "soft0.5", "gains": [0.5, 1, 1, 1]},
+  {"name": "slots0.5_0.75", "gains": [[0.5, 0.75], [1, 1], [1, 1], [1, 1]], "per_subject": true},
+  {"name": "slots0.75_0.5", "gains": [[0.75, 0.5], [1, 1], [1, 1], [1, 1]], "per_subject": true},
+  {"name": "slots0.25_0.75", "gains": [[0.25, 0.75], [1, 1], [1, 1], [1, 1]], "per_subject": true},
+  {"name": "slots0.5_1", "gains": [[0.5, 1], [1, 1], [1, 1], [1, 1]], "per_subject": true},
+  {"name": "slots0_0.5", "gains": [[0, 0.5], [1, 1], [1, 1], [1, 1]], "per_subject": true}
+]

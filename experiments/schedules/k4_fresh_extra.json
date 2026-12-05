@@ -1,0 +1,6 @@
+[
+  {"name": "soft0.25", "gains": [0.25, 1, 1, 1]},
+  {"name": "soft0.75", "gains": [0.75, 1, 1, 1]},
+  {"name": "nodelay", "gains": [1, 1, 1, 1]},
+  {"name": "slots0.5_0.75_late1.1", "gains": [[0.5, 0.75], [1, 1], [1.1, 1.1], [1.1, 1.1]], "per_subject": true}
+]

@@ -1,0 +1,7 @@
+[
+  {"name": "mid0.8", "gains": [0, 0.8, 1, 1]},
+  {"name": "soft0.5_mid0.8", "gains": [0.5, 0.8, 1, 1]},
+  {"name": "soft0.5_mid0.7_late1.1", "gains": [0.5, 0.7, 1.1, 1.1]},
+  {"name": "soft0.5_mid0.8_late1.1", "gains": [0.5, 0.8, 1.1, 1.1]},
+  {"name": "soft0.5_mid0.9_late1.1", "gains": [0.5, 0.9, 1.1, 1.1]}
+]

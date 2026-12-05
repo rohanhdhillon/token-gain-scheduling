@@ -1,0 +1,9 @@
+[
+  {"name": "soft0.25", "gains": [0.25, 1, 1, 1]},
+  {"name": "soft0.5", "gains": [0.5, 1, 1, 1]},
+  {"name": "soft0.75", "gains": [0.75, 1, 1, 1]},
+  {"name": "nodelay", "gains": [1, 1, 1, 1]},
+  {"name": "delay2", "gains": [0, 0, 1, 1]},
+  {"name": "soft0.5x2", "gains": [0.5, 0.5, 1, 1]},
+  {"name": "soft0.5_late1.1", "gains": [0.5, 1, 1.1, 1.1]}
+]
