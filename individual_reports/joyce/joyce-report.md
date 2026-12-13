@@ -13,9 +13,9 @@ cluster, so the whole of baselines (a)–(d) was rebuilt locally from the same
 code and the same pinned references: 13 configurations × 2,655 cases = **34,515
 images**, with zero missing records and every image produced on one GPU model.
 
-[Results page](eval/results.md) · [Figure](eval/quality_vs_nfe.png) ·
-[Evaluation instructions](../README.md#run-on-the-csail-vision-cluster) ·
-[MAC counts](../evaluation/macs.json)
+[Results page](../../reports/eval/results.md) · [Figure](../../reports/eval/quality_vs_nfe.png) ·
+[Evaluation instructions](../../docs/advanced.md#run-on-the-csail-vision-cluster) ·
+[MAC counts](../../evaluation/macs.json)
 
 ## Identity and prompt alignment
 

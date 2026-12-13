@@ -6,7 +6,8 @@
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%A_%a.log
 # Thinh's TGS (e) / H3 runs on Rohan's pipeline. From the repo root:
-#   sbatch -J NAME [--array=0-N] thinh_e/job.sbatch "cmd" ...   ($SHARD / $SHARDS come from the array)
+#   sbatch -J NAME [--array=0-N] individual_reports/thinh/method_e/job.sbatch "cmd" ...
+# $SHARD and $SHARDS come from the array.
 set -uo pipefail
 module load miniforge/25.11.0-0
 source cluster/env.sh

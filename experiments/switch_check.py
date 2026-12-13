@@ -1,4 +1,4 @@
-"""Check the switch-timing predictions in reports/switch_predictions.md against the K = 3, 5 and 6 runs.
+"""Check the switch-timing predictions in individual_reports/ray/switch_predictions.md against the K = 3, 5 and 6 runs.
 
 The predictions were written before the runs. Each gives a range for how often the second person in a
 two-person image is not drawn at all; a prediction is confirmed when the observed rate falls inside its range.

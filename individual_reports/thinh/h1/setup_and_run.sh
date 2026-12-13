@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# H1 on a CUDA machine (A6000 or similar). Run from the project root:  bash thinh/h1/setup_and_run.sh [smoke|full|lcm]
+# H1 on a CUDA machine (A6000 or similar).
 # Pins match the ORIGINAL FastComposer repo (diffusers 0.16.1 / transformers 4.25.1).
 set -euo pipefail
 MODE=${1:-smoke}
-ROOT=$(pwd)
+H1_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$H1_DIR/../../.."
 FC=external/fastcomposer
 
 # ---- 1. environment (once) -----------------------------------------------------------
@@ -30,11 +31,11 @@ mkdir -p "$FC/model/fastcomposer"
 # ---- 3. run --------------------------------------------------------------------------
 COMMON=(--fc_repo "$FC" --finetuned_model_path "$FC/model/fastcomposer")
 case "$MODE" in
-  smoke) python thinh/h1/h1_affinity.py "${COMMON[@]}" --smoke --save_images --out_dir runs/h1_smoke
-         python thinh/h1/analyze_h1.py runs/h1_smoke ;;
-  full)  python thinh/h1/h1_affinity.py "${COMMON[@]}" --save_images --out_dir runs/h1_full
-         python thinh/h1/analyze_h1.py runs/h1_full ;;
-  lcm)   python thinh/h1/h1_affinity.py "${COMMON[@]}" --lcm_lora hub --save_images --out_dir runs/h1_lcm
-         python thinh/h1/analyze_h1.py runs/h1_lcm ;;
+  smoke) python "$H1_DIR/h1_affinity.py" "${COMMON[@]}" --smoke --save_images --out_dir runs/h1_smoke
+         python "$H1_DIR/analyze_h1.py" runs/h1_smoke ;;
+  full)  python "$H1_DIR/h1_affinity.py" "${COMMON[@]}" --save_images --out_dir runs/h1_full
+         python "$H1_DIR/analyze_h1.py" runs/h1_full ;;
+  lcm)   python "$H1_DIR/h1_affinity.py" "${COMMON[@]}" --lcm_lora hub --save_images --out_dir runs/h1_lcm
+         python "$H1_DIR/analyze_h1.py" runs/h1_lcm ;;
   *) echo "mode must be smoke|full|lcm"; exit 1 ;;
 esac

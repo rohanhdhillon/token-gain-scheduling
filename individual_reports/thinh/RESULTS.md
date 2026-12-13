@@ -12,7 +12,7 @@ TGS = LCM-LoRA, K steps, one U-Net call per step, subject token `e(g) = e_txt + 
 
 Same pipeline and evaluator as Rohan/Joyce (`external/fastcomposer-baselines`, `tgs/run_e.py`,
 `evaluation.score`), 2655 cases (single + pair), seed 42, L40S. Baselines a/c/d were regenerated on the same
-hardware for paired comparisons. Full tables: `../thinh_e/results.md` (raw scores on Engaging:
+hardware for paired comparisons. Full tables: `method_e/results.md` (raw scores on Engaging:
 `$TGS_WORK/scores_e/`). Δ = paired mean [95% bootstrap CI]; "sig." = CI excludes 0.
 
 **Method (e), K=4 (4 U-Net calls), Δ vs baseline c (same 4 steps):**
@@ -100,7 +100,7 @@ Metric: `rel_err_line(g) = ||ε(g) − [ε(0) + g(ε(1) − ε(0))]|| / (|g| ||�
 - No bucket stays below 0.2 error at any gain. Affine fit R² over g ∈ [0, 1.5] ≈ 0.50.
 - Gain on keys only is milder (R² 0.76) but still not affine; gain on values only is similar to both (R² 0.60).
 - R3 (one-pass TGS ≡ two-pass CFG) fails: cosine between the two guidance directions is 0.07 (FastComposer states), 0.38 (LCM).
-- **Sanity check** (`thinh/h1/diag_fine_grid.py`, `results/cl_h1_diag`): fine grid g ∈ {0.9, 0.95, 0.99,
+- **Sanity check** (`individual_reports/thinh/h1/diag_fine_grid.py`, `results/cl_h1_diag`): fine grid g ∈ {0.9, 0.95, 0.99,
   0.999, 1, 1.001, 1.01, 1.05, …}. The response is continuous (no bug at g = 1:
   ||ε(0.999) − ε(1)|| = 0.4% of ||D||), but steep: ε covers ~60–80% of the total change between
   g = 0.75 and 1, and its slope at g = 1 is ~4–6× the secant slope. That is a switch, not a dial.
@@ -140,4 +140,4 @@ Per unit: run zero / base / ±0.25 single-step perturbations / pairs / 20 test s
 - `results/cl_h2_K4`, `cl_h2_K8`: `summary.md`, `gains_e.json`, plots (sample images stay on Engaging).
 - `results/cl_h1_full`, `cl_h1_key`, `cl_h1_value`: `summary.md`, plots.
 - `results/cl_h1_diag/fine_grid.jsonl`: fine-grid sanity check.
-- Cluster job script: `thinh/cluster/job.sbatch` (`sbatch -J NAME --gres=gpu:l40s:1 thinh/cluster/job.sbatch "cmd" ...`).
+- Cluster job script: `individual_reports/thinh/cluster/job.sbatch` (`sbatch -J NAME --gres=gpu:l40s:1 individual_reports/thinh/cluster/job.sbatch "cmd" ...`).

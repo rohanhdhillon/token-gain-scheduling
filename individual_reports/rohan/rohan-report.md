@@ -11,7 +11,7 @@ We updated FastComposer for Diffusers 0.43, integrated the pretrained SD 1.5 LCM
 - Built a benchmark manifest with 450 single-subject cases (15 subjects × 30 prompts) and 2,205 two-subject cases (105 pairs × 21 prompts) using the upstream FastComposer evaluation references. We matched the prompt, reference images, and initial noise across configurations using seed 42. Each image was 512 × 512.
 - Ran single- and two-subject smoke cases on L40S and RTX A6000 GPUs, then ran the full sweep on RTX A6000 GPUs at batch size one in FP16. We checked every expected configuration, case ID, and seed against the recorded metadata and checked the format and dimensions of each PNG. The output records retain 83 safety flags.
 
-[Setup and reproducibility](../README.md) · [Configuration matrix](../tgs/config.py) · [Benchmarked code revision](https://github.com/rohanhdhillon/fastcomposer-baselines/tree/105c55d990c88525a6dbded99fb84e8bfc2e1c0a)
+[Setup and reproducibility](../../README.md) · [Configuration matrix](../../tgs/config.py) · [Benchmarked code revision](https://github.com/rohanhdhillon/fastcomposer-baselines/tree/105c55d990c88525a6dbded99fb84e8bfc2e1c0a)
 
 ## Baselines and results
 

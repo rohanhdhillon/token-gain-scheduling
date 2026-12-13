@@ -1,6 +1,6 @@
 """Paired analysis of TGS (e), the dev-selected TGS variant and H3, from evaluation.score outputs.
 
-  python thinh_e/analyze_e.py --scores <dir with CONFIG.jsonl> [--dev-scores <dir>] --out thinh_e/results.md
+  python individual_reports/thinh/method_e/analyze_e.py --scores <score directory> --out <results.md>
 
 Rules fixed BEFORE looking at test results:
   * dev selection: among dev configurations, maximise mean identity over all dev cases subject to
@@ -130,7 +130,7 @@ def main():
     order = [c for c in ("a-pndm-k50-cfg5-delay11", "c-lcm-k4-cfg1-delay1", "d-lcm-k4-cfg1.5-delay1",
                          "c-lcm-k8-cfg1-delay2") if c in S] + [c for c in all_cfg if c.startswith("e")]
     every = lambda r: True
-    L += ["## Method (e) — full benchmark", ""] + level_table(S, order, every, "Levels (all cases)")
+    L += ["## Method (e)", ""] + level_table(S, order, every, "Levels (all cases)")
     L += level_table(S, order, is_test, "Levels (held-out cases: no dev subject)")
     es = [c for c in all_cfg if c.startswith("e")]
     pairs = [(e, b) for e in es for b in ("c-lcm-k4-cfg1-delay1", "d-lcm-k4-cfg1.5-delay1", "a-pndm-k50-cfg5-delay11")]

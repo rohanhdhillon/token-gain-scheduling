@@ -183,7 +183,7 @@ def analyze(data, macs, profile, out, figures=True):
     write_csv(out / "efficiency.csv", [{**e, "gpus": ";".join(e["gpus"])} for e in efficiency])
     if stages:
         write_csv(out / "stages.csv", stages)
-    figs = plot(summary, out) if figures else []
+    figs = plot(summary, out) if figures and summary else []
     page = report(summary, paired_rows, efficiency, stages, macs, dict(
         cases=len(keys), matched=len(matched), flagged=len(flagged), incomplete=incomplete,
         singles=len(by_split[1]), pairs=len(by_split[2])), figs)

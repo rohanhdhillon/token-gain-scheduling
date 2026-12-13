@@ -218,7 +218,7 @@ def main():
     summary, paired, counts = summarize(data, read_schedules(args.schedules))
     write_csv(args.out / "summary.csv", summary)
     write_csv(args.out / "paired.csv", paired)
-    figs = [] if args.no_figures else plot(summary, args.out)
+    figs = plot(summary, args.out) if summary and not args.no_figures else []
     (args.out / "ablation.md").write_text(report(summary, paired, counts, figs))
     (args.out / "counts.json").write_text(json.dumps(counts) + "\n")
     print(f"Wrote {args.out}/ablation.md")

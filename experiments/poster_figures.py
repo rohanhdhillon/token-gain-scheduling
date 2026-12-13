@@ -63,7 +63,7 @@ ORIGINAL_LABEL, TGS_LABEL = "Original FastComposer (50 steps + CFG 5)", "TGS, ou
 # The first step's gain, then 1, 1, 1. Gain 0 is the plain 4-step LCM sampler (baseline c).
 SWEEP = ((PLAIN, 0.0), ("tgs-lcm-k4-soft0.25", 0.25), (TGS, 0.5), ("tgs-lcm-k4-soft0.75", 0.75),
          ("tgs-lcm-k4-nodelay", 1.0))
-# Interleaved batch-1 timing on one H100 (reports/ray-report.md): TGS 172.1 ms against 170.0 ms for the
+# Interleaved batch-1 timing on one H100 (individual_reports/ray/ray-report.md): TGS 172.1 ms against 170.0 ms for the
 # plain 4-step sampler, LoRA unfused. TGS's A6000 speedup is the plain sampler's divided by this.
 TGS_OVER_PLAIN = 172.1 / 170.0
 TAU = 0.260  # FaceNet recognition threshold, as in reports/*/failures.md

@@ -10,7 +10,7 @@ The text-only step itself is where a graded schedule wins. Its identity gain is 
 
 Runs at two and eight steps show that what matters is the timestep at which identity switches on, not the number of steps. A full switch just after a text-only first step, at t = 879 (K = 8) or t = 839 (K = 6), leaves the second person out of 15–20% of pair images. At t = 759 that is 8–9% at both K = 4 and K = 8, and at t = 639 only 2.4%, though more faces are then unrecognizable. Softening the switch removes most of this: at K = 8, half the gain in the first two steps keeps both people in 2.7 points more pair images than CFG 1.5, with the same identity at half the NFE. The demo runs in a browser and is about 5× faster than original FastComposer per image.
 
-[Key/value processor](../tgs/attention.py) · [Ablation tables](ablation/ablation.md) · [Softer first step](delay/ablation.md) · [Eight steps](k8/ablation.md) · [Switch timing](switch_time.png) · [Failure-mode tables](failures/failures.md) · [Gain grids](kv/) · [Schedules](../experiments/schedules/) · [Demo](../demo/app.py)
+[Key/value processor](../../tgs/attention.py) · [Ablation tables](../../reports/ablation/ablation.md) · [Softer first step](../../reports/delay/ablation.md) · [Eight steps](../../reports/k8/ablation.md) · [Switch timing](../../reports/switch_time.png) · [Failure-mode tables](../../reports/failures/failures.md) · [Gain grids](../../reports/kv/) · [Schedules](../../experiments/schedules/) · [Demo](../../demo/app.py)
 
 ## What I built
 
@@ -56,9 +56,9 @@ A shared gain schedule costs nothing over the binary delay. Separate gains add n
 
 ## What the key × value grid shows
 
-![Two-subject grid](kv/grid-000001-000612-p08.png)
+![Two-subject grid](../../reports/kv/grid-000001-000612-p08.png)
 
-Gains apply after the one text-only step; the tile at key 1, value 1 is baseline (c). The single-subject grid is [here](kv/grid-000001-p00.png).
+Gains apply after the one text-only step; the tile at key 1, value 1 is baseline (c). The single-subject grid is [here](../../reports/kv/grid-000001-p00.png).
 
 1. **Identity needs the key.** With key gain 0, the fused token's values change almost nothing: value gains 0, 0.5 and 1 give the same generic people. Identity transfer is gated by attention routing, not by the injected content.
 2. **The value gain is fragile.** At value gain 1.5 the subjects turn into children in both cases; at 2 the image is destroyed (and often blacked out by the safety checker). Value gain 0.5 trades likeness for prompt adherence: the single subject gets the red hat the prompt asks for, where baseline (c) gives red hair.
@@ -83,9 +83,9 @@ Ten hand-set 4-step schedules, each starting with the same text-only step as bas
 | g1.25 | shared 1.25 | 4 | 0.507 | 0.157 | 0.262 | 0.179 | 52.4% |
 | g1.5_first | shared 1.5 at step 2, then 1 | 4 | 0.530 | 0.170 | 0.174 | 0.194 | 33.8% |
 
-Every difference from (c) here is significant in a paired 95% case bootstrap except k2's single-subject identity (−0.011 [−0.022, 0.000]). The intervals and the paired tests against (d) are in [ablation/ablation.md](ablation/ablation.md).
+Every difference from (c) here is significant in a paired 95% case bootstrap except k2's single-subject identity (−0.011 [−0.022, 0.000]). The intervals and the paired tests against (d) are in [ablation/ablation.md](../../reports/ablation/ablation.md).
 
-![Identity against prompt alignment](ablation/identity_vs_alignment.png)
+![Identity against prompt alignment](../../reports/ablation/identity_vs_alignment.png)
 
 1. **The binary delay is a strong local optimum.** Every schedule lowers two-subject identity, by 0.08 to 0.28, and lowers the rate at which both people are recognized, by 18 to 69 points. CFG 1.5 is the only change that helps, at twice the NFE (+0.017 identity in both splits).
 2. **Key amplification helps one subject but not two.** Key gain 1.5 raises single-subject identity by +0.009 [+0.001, +0.018] over (c). That matches (d) (−0.009 [−0.020, +0.001]) at half the NFE, but costs 0.021 in prompt alignment and draws the subject twice in 5% of images. In pairs, the same schedule loses 0.083 identity.
@@ -94,7 +94,7 @@ Every difference from (c) here is significant in a paired 95% case bootstrap exc
 
 Front-loading the boost into step 2 is milder than holding it (k2_first vs k2), but still below (c). So TGS-K's promised advantage has to come from what this grid did not vary: the length and softness of the text-only phase, and time-varying or per-subject gains. The first of those runs, [below](#a-softer-first-step), finds a schedule that beats the binary delay.
 
-A seeded random sample of pair cases (not selected) shows the failure modes side by side: [gallery](ablation/gallery-pairs-k4.jpg).
+A seeded random sample of pair cases (not selected) shows the failure modes side by side: [gallery](../../reports/ablation/gallery-pairs-k4.jpg).
 
 ## Who is in the picture
 
@@ -108,7 +108,7 @@ A single identity score cannot say *why* a person is missing, so `evaluation.fai
 
 A face shows a subject when its FaceNet similarity reaches τ = 0.260. That is the equal-error point between genuine and impostor similarities on the 444 single-subject images from (c) with a face (EER 3.4%). Safety-flagged images stay a class, because strong gains trigger the checker systematically and dropping them would flatter TGS.
 
-![Failure modes](failures/failures.png)
+![Failure modes](../../reports/failures/failures.png)
 
 | Two subjects, K = 4 | Both present | Duplicated | Merged | Other unrecognizable | Other not drawn | Neither, no face or flagged | Leakage | Missing 1st / 2nd |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -120,7 +120,7 @@ A face shows a subject when its FaceNet similarity reaches τ = 0.260. That is t
 | k2 | 39.5% | **29.7%** | 2.9% | 10.0% | 14.4% | 3.6% | **0.079** | 120 / 1,136 |
 | g1.25 | 52.4% | 3.6% | 2.4% | 12.7% | **23.8%** | 5.1% | 0.029 | 263 / 674 |
 
-Leakage is a recognized face's mean similarity to the *other* subject, over images where both are present. All twelve configurations, with intervals and paired differences, are in [failures/failures.md](failures/failures.md).
+Leakage is a recognized face's mean similarity to the *other* subject, over images where both are present. All twelve configurations, with intervals and paired differences, are in [failures/failures.md](../../reports/failures/failures.md).
 
 1. **The baselines lose people, not likenesses.** In 16% of (c)'s pair images one subject is missing: half drawn unrecognizably and half not drawn at all. Merging is rare (1.7%). CFG 1.5 changes none of this significantly except 1.7 points fewer unrecognizable faces. So guidance does not fix the two-subject problem at K = 4.
 2. **Each gain fails in its own way.**
@@ -130,14 +130,14 @@ Leakage is a recognized face's mean similarity to the *other* subject, over imag
    - *A shared gain mixes these:* at 1.25 mostly not drawn, plus duplication and safety flags.
 
    Identity blending in pairs shows up as whole-face takeover, not as blended faces: "merged" stays at or below 4.4% everywhere.
-3. **The first-named subject takes over, by position rather than identity.** The second-named subject is the one that goes missing: 252 vs 163 cases in (c), and 1,136 vs 120 at key gain 2. To separate position from identity, every pair case was generated again with the other person named first: same people, template and seed ([order/order.md](order/order.md)).
+3. **The first-named subject takes over, by position rather than identity.** The second-named subject is the one that goes missing: 252 vs 163 cases in (c), and 1,136 vs 120 at key gain 2. To separate position from identity, every pair case was generated again with the other person named first: same people, template and seed ([order/order.md](../../reports/order/order.md)).
    - *Key amplification creates a position bias.* Under key gain 2 the second-named subject is lost in 51.5% of images as listed and 46.8% swapped; the first-named in 5–6% either way. Among cases that lose someone in both orders, 76% [73, 80] lose the same prompt slot rather than the same person.
    - *The baseline mostly loses particular people.* In (c), 68% [61, 74] of these double losses are the same person both times: some subjects are simply hard to draw at K = 4.
    - *The bias is strongest when a man is named first.* Pooled over both orders, key gain 2 loses the second person in 61–75% of images that name a man first and 32–38% of those that name a woman first.
 
 ## Original FastComposer against the few-step samplers
 
-Rohan's baseline sweep (13 configurations × 2,655 cases, RTX A6000 on Engaging) was scored with the same per-face classes and threshold: [baselines/failures.md](baselines/failures.md).
+Rohan's baseline sweep (13 configurations × 2,655 cases, RTX A6000 on Engaging) was scored with the same per-face classes and threshold: [baselines/failures.md](../../reports/baselines/failures.md).
 
 | Two subjects | NFE | Both present | Other not drawn | Other unrecognizable | Identity switches on at |
 |---|---:|---:|---:|---:|---:|
@@ -150,7 +150,7 @@ Rohan's baseline sweep (13 configurations × 2,655 cases, RTX A6000 on Engaging)
 | (d) LCM K = 6, CFG 1.5 | 12 | 75.0% | 15.7% | 3.4% | t = 839 |
 | (d) LCM K = 8, CFG 1.5 | 16 | 82.5% | 7.6% | 4.9% | t = 759 |
 
-![Failure modes of the baselines](baselines/failures.png)
+![Failure modes of the baselines](../../reports/baselines/failures.png)
 
 1. **Few-step sampling loses people, not likenesses.** The original keeps both people in 93.3% of pair images and DPM++ in 94.6–94.7%; LCM keeps them in 73–83% at every K and guidance scale. The deficit is mostly the second person not being drawn (3.1% → 7.6–17.1%), partly drawn unrecognizably. Duplication and merging stay at or below 3% everywhere, and single subjects are recognized in 94–98% of LCM images against 98.2% for the original.
 2. **Guidance fixes recognizability, not presence.** At every K, CFG 1.5 lowers "unrecognizable" (7.1 → 5.2, 7.8 → 3.4, 8.0 → 4.9%) but leaves "not drawn" where it was (9.1 → 10.3, 15.1 → 15.7, 7.7 → 7.6%). CFG 2 raises "not drawn" further (11.7–17.1%).
@@ -158,7 +158,7 @@ Rohan's baseline sweep (13 configurations × 2,655 cases, RTX A6000 on Engaging)
 
 The same conclusions hold with τ calibrated on (a)'s own single-subject images (0.292 instead of 0.260): both present in 91.6% of (a)'s pair images and 70–80% of LCM's.
 
-Two independent generations of the baselines agree: this A6000 run, scored here, matches Joyce's Titan RTX run on all 26 quality means to within 0.0031 identity and 0.0006 prompt alignment (57 and 60 cases flagged respectively). Its records also give the A6000 latency the proposal asks for, which Joyce could not measure at CSAIL: median 1.95 s per image for (a), 0.30 s for (c) at K = 4 (6.4×) and 0.32 s for (d) (6.0×), batch 1, FP16 ([baselines/a6000/results.md](baselines/a6000/results.md)).
+Two independent generations of the baselines agree: this A6000 run, scored here, matches Joyce's Titan RTX run on all 26 quality means to within 0.0031 identity and 0.0006 prompt alignment (57 and 60 cases flagged respectively). Its records also give the A6000 latency the proposal asks for, which Joyce could not measure at CSAIL: median 1.95 s per image for (a), 0.30 s for (c) at K = 4 (6.4×) and 0.32 s for (d) (6.0×), batch 1, FP16 ([baselines/a6000/results.md](../../reports/baselines/a6000/results.md)).
 
 ## A softer first step
 
@@ -184,15 +184,15 @@ They ran on the same H100 and pair exactly with (c) and (d). Quality means drop 
 | ramp | 0, 0.5, 1, 1 | 0.491 | 0.214 | 0.367 | 0.234 | 76.5% | 3.3% | 14.0% | 16.3% |
 | delay2 | 0, 0, 1, 1 | 0.486 | **0.216** | 0.340 | **0.235** | 71.5% | 4.6% | 15.9% | 16.2% |
 
-![The first step's identity gain](delay/first_step.png)
+![The first step's identity gain](../../reports/delay/first_step.png)
 
-Tables with intervals and paired tests: [delay/ablation.md](delay/ablation.md), [delay/failures.md](delay/failures.md). Two galleries use the same random pair cases as the one above: [the first-step gain](delay/gallery-pairs-k4-first-step.jpg) and [the longer text phases](delay/gallery-pairs-k4.jpg).
+Tables with intervals and paired tests: [delay/ablation.md](../../reports/delay/ablation.md), [delay/failures.md](../../reports/delay/failures.md). Two galleries use the same random pair cases as the one above: [the first-step gain](../../reports/delay/gallery-pairs-k4-first-step.jpg) and [the longer text phases](../../reports/delay/gallery-pairs-k4.jpg).
 
 1. **The first step's gain is a dial between the people and the prompt.** From 0 to 1, the share of pair images with both people present rises at every step: 80.1, 81.6, 84.9, 88.9, 91.0%. Two-subject identity rises by up to +0.051 [+0.042, +0.060]. Nearly all of the gain is the second person being drawn at all ("not drawn" falls from 9.1% to 2.6%). The price is prompt alignment, and it accelerates: −0.001, −0.004, −0.013 and −0.025 on two subjects, about the same on one.
 2. **Face size explains the price.** Up to 0.5 the composition stays put: the two faces cover 17.6–17.8% of the image. So soft0.5's +4.7 points [+2.8, +6.6] of both-present do not come from bigger faces. Above 0.5 the faces grow, to 19.2% at 0.75 and 25.6% at 1, more than original FastComposer's 21.1%, and the scene recedes. In the gallery, the watercolor, the city and the snow fade as the gain approaches 1. Single-subject images show the same trade: identity +0.017 at 0.75 for −0.016 prompt alignment. That is the trade FastComposer's delay exists to avoid; TGS turns it from a switch into a setting.
 3. **Against the references.**
    - *CFG 1.5:* soft0.5 keeps both people in 4.1 points [+2.1, +5.9] more pair images than (d) at half the NFE, with the same two-subject identity (+0.005 [−0.004, +0.013]) and −0.007 prompt alignment. soft0.75 adds 8.1 points [+6.3, +10.0] and +0.030 identity for −0.016 alignment.
-   - *Original FastComposer:* paired on the same cases and seeds with Rohan's A6000 run ([delay/vs-original](delay/vs-original/failures.md)), soft0.75 draws the second person as often as the original (3.4% vs 3.1% "not drawn", no significant difference) with 4 NFE instead of 102. What remains of the gap, −4.4 points [−6.0, −2.9] of both-present, is mostly unrecognizable faces. The binary delay trails the original by 13.2 points [11.5, 15.0].
+   - *Original FastComposer:* paired on the same cases and seeds with Rohan's A6000 run ([delay/vs-original](../../reports/delay/vs-original/failures.md)), soft0.75 draws the second person as often as the original (3.4% vs 3.1% "not drawn", no significant difference) with 4 NFE instead of 102. What remains of the gap, −4.4 points [−6.0, −2.9] of both-present, is mostly unrecognizable faces. The binary delay trails the original by 13.2 points [11.5, 15.0].
    - *Subject order:* soft0.5's gain survives swapping the subject order (83.9% both present against 78.2% for (c)) and shrinks the position bias: in pairs of two women, the second-named one is lost in 5.4% of images instead of 10.2% (both orders pooled).
 4. **In the first step, the key and value gains should move together.** Splitting the half gain loses to the shared gain at equal prompt cost. On the two-subject frontier both split schedules sit 0.03–0.04 identity below the shared-gain curve. This qualifies the case for TGS-2K made above: separate gains beat a shared gain when amplifying after the text-only step, where keys and values fail differently, but not in the first step.
    - *Key 0.5, value 1* costs 0.013 two-subject prompt alignment, three times soft0.5's cost, yet keeps both people no more often than (c) (80.6%). Its faces are bigger (+2.3 points), and it reverses the position bias: the *first*-named subject goes missing more often than the second (260 vs 147 cases; (c): 163 vs 252).
@@ -213,7 +213,7 @@ At K = 2 the delay formula gives no text-only step, so baseline (c) is already t
 | soft_v | (key 1, value 0.5), 1 | 0.493 | 0.177 | 0.318 | 0.213 | 63.7% | 3.2% | 23.5% | 17.1% |
 | delay1 | 0, 1 | 0.410 | **0.217** | 0.285 | **0.236** | 57.8% | 5.4% | 23.7% | 16.5% |
 
-Tables with intervals and paired tests: [k2/ablation.md](k2/ablation.md), [k2/failures.md](k2/failures.md); [gallery](k2/gallery-pairs-k2.jpg) of the same random cases as above.
+Tables with intervals and paired tests: [k2/ablation.md](../../reports/k2/ablation.md), [k2/failures.md](../../reports/k2/failures.md); [gallery](../../reports/k2/gallery-pairs-k2.jpg) of the same random cases as above.
 
 1. **The first-step dial holds, from its other end.** Taking identity out of the first step lowers presence and identity and raises prompt alignment, in order: gain 1, 0.5, 0 keeps both people in 85.8%, 65.5% and 57.8% of pair images, at prompt alignment 0.185, 0.227 and 0.236. The faces shrink from 25.7% to 16.5–16.7% of the image, and the scene comes back. In the gallery, the snow, the city, the jungle and the watercolor reappear at gain 0.5 and 0, but the faces blur.
 2. **With one step left, late identity cannot be recognized.** When most of the identity arrives at t = 499, the second person is still drawn (3–5% "not drawn"), but one face is unrecognizable in 21–24% of pair images, and single-subject recognition falls from 93.6% to 74.4% at gain 0. At K = 2, unlike K = 4, no schedule beats the default on identity.
@@ -242,7 +242,7 @@ Quality means drop the 30 cases flagged in any configuration (439 single-subject
 | soft0.5 | 0.5, 0.5, then 1 | 0.544 | 0.180 | 0.409 | 0.205 | **85.0%** | 4.2% | 7.1% | 16.6% |
 | k1.5 | 0, 0, then key 1.5, value 1 | 0.542 | 0.164 | 0.324 | 0.189 | 65.5% | 12.3% | 8.8% | 16.8% |
 
-Tables with intervals and paired tests: [k8/ablation.md](k8/ablation.md), [k8/failures.md](k8/failures.md); [gallery](k8/gallery-pairs-k8.jpg) of the same random cases as above.
+Tables with intervals and paired tests: [k8/ablation.md](../../reports/k8/ablation.md), [k8/failures.md](../../reports/k8/failures.md); [gallery](../../reports/k8/gallery-pairs-k8.jpg) of the same random cases as above.
 
 1. **At t = 879, how much identity arrives decides who is drawn.**
    - *A full switch there (delay1)* leaves the second person out of 20.4% of pair images, +12.5 points [+10.7, +14.3] over (c), more than any other schedule in this report with gains at or below 1. Two-subject identity falls by 0.063. In the gallery its faces are bigger, and in the city scene the second person is pushed out of the frame.
@@ -270,7 +270,7 @@ FastComposer delays identity by a share of the steps, so where the switch lands 
 | t = 499 | K = 4, delay2 | 2 | 71.5% | 4.6% | 15.9% | 16.2% |
 | t = 499 | K = 2, delay1 | 1 | 57.8% | 5.4% | 23.7% | 16.5% |
 
-![When identity switches on](switch_time.png)
+![When identity switches on](../../reports/switch_time.png)
 
 1. **The timestep of the switch, not the step count, sets how often the second person is left out.** One text-only step leaves the second person out of 20.4% of pair images at K = 8, 15.1% at K = 6, 9.1% at K = 4 and 5.4% at K = 2, because it ends at t = 879, 839, 759 and 499. Two text-only steps at K = 8 also end at t = 759, and land where one does at K = 4 (7.9% vs 9.1%). Rohan's A6000 run reproduces both t = 759 rates to within 0.2 points.
 2. **The worst time to switch is just after a text-only first step.** "Not drawn" peaks for a switch at t = 879 or 839 and falls as the switch moves later, to 2.4% at t = 639. With identity from the first step there is no switch, and only 1.6–2.6% are left out.
@@ -293,9 +293,9 @@ The headless smoke test (`sbatch cluster/demo.sbatch smoke`) covers one and two 
 
 - **Brian:** start learning from a softened first step, not from the binary delay. soft0.5 (`[0.5, 1, 1, 1]`) beats (c) on two subjects without changing the composition, and raising the first step's gain is the only change found so far that keeps both people in more pair images at 4 NFE. Keep that step's key and value gains tied, or at least start them equal: splitting them did worse than the shared gain at the same prompt cost. Put two-subject presence and prompt alignment in the objective, and watch face area: past 0.5 the first-step gain buys presence by growing the faces. After the first step, key gains above 1 duplicate subjects in pairs, and value gains above about 1.25 leave the image manifold within a step or two. Write the schedule over timesteps, not step indices: the same jump from text to full identity leaves the second person out of 20% of pair images at t = 879 and 2.4% at t = 639, and half the gain at t = 879 helps instead of hurting.
 - **Thinh:** test H1 separately for the two gains: each layer is exactly affine in the value gain but not in the key gain, so the whole U-Net's affinity will differ between them. The first-step sweep gives five matched points (gain 0 to 1, K = 4) to check estimated gains against. Its end-to-end effects are not linear: face area is flat up to 0.5 and then rises steeply.
-- **Joyce:** report flags as failures, not only as dropped cases: value amplification raises the single-subject flag rate from 1.3% to 4.4%. TGS-2K adds no MACs and about 4 ms per image of host overhead on an H100. Rohan's A6000 run reproduces your Titan RTX scores within 0.0031 and gives the A6000 latencies ([baselines/a6000/results.md](baselines/a6000/results.md)).
-- **Rohan:** the failure modes of (a)–(d) are in [baselines/failures.md](baselines/failures.md). Copy runs from pool to scratch before scoring: pool reads cost about 0.15 s per file, enough to time out a scoring job, while a 48-way parallel rsync copied all 16 GB in 2 minutes. The K = 6 baselines lose more people because the delay formula puts their switch at t = 839 ([When identity switches on](#when-identity-switches-on)); a two-step delay at K = 6 (switch at t = 679) is worth one run.
-- **Poster:** [the first-step dial](delay/first_step.png), [the switch timing](switch_time.png), [the failure modes](failures/failures.png) and [the first-step gallery](delay/gallery-pairs-k4-first-step.jpg) carry the main results.
+- **Joyce:** report flags as failures, not only as dropped cases: value amplification raises the single-subject flag rate from 1.3% to 4.4%. TGS-2K adds no MACs and about 4 ms per image of host overhead on an H100. Rohan's A6000 run reproduces your Titan RTX scores within 0.0031 and gives the A6000 latencies ([baselines/a6000/results.md](../../reports/baselines/a6000/results.md)).
+- **Rohan:** the failure modes of (a)–(d) are in [baselines/failures.md](../../reports/baselines/failures.md). Copy runs from pool to scratch before scoring: pool reads cost about 0.15 s per file, enough to time out a scoring job, while a 48-way parallel rsync copied all 16 GB in 2 minutes. The K = 6 baselines lose more people because the delay formula puts their switch at t = 839 ([When identity switches on](#when-identity-switches-on)); a two-step delay at K = 6 (switch at t = 679) is worth one run.
+- **Poster:** [the first-step dial](../../reports/delay/first_step.png), [the switch timing](../../reports/switch_time.png), [the failure modes](../../reports/failures/failures.png) and [the first-step gallery](../../reports/delay/gallery-pairs-k4-first-step.jpg) carry the main results.
 
 ## Reproduce on Engaging
 

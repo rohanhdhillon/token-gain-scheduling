@@ -61,7 +61,7 @@ For the distilled samplers, reinjecting noise trades a little text alignment for
 
 ## H1 and H2 (response-model tests)
 
-These ran with my own harness around the original FastComposer code ([../thinh/](../thinh/), theory in [../thinh/theory/derivations.md](../thinh/theory/derivations.md), details in [../thinh/RESULTS.md](../thinh/RESULTS.md)) on the 15 CelebA test subjects × 4 prompts.
+These ran with my own harness around the original FastComposer code ([../thinh/](../), theory in [../thinh/theory/derivations.md](../theory/derivations.md), details in [../thinh/RESULTS.md](../RESULTS.md)) on the 15 CelebA test subjects × 4 prompts.
 
 - **H1.** Over 1,020 recorded states, `‖ε(g) − affine(g)‖ / (g‖ε(1) − ε(0)‖)` stays at 0.7–1.0 for g ∈ [0.25, 1.25] and goes above 1 for g ≥ 1.5. The affine fit has R² ≈ 0.5.
   - A fine grid around g = 1 shows the response is continuous, but 60–80% of the change happens between g = 0.75 and 1.
@@ -82,24 +82,26 @@ These ran with my own harness around the original FastComposer code ([../thinh/]
 
 ## Reproducing
 
-From the repository root on Engaging, after `cluster/setup.sh`:
+The [reproduction runner](../../../README.md#run-the-experiments) regenerates these evaluations using the committed theory and tuned schedules. The original dev search used 35 cases. A full-manifest run filtered to the five dev subjects has 360 cases, so provide the original 35-case manifest to reproduce the original selection table.
+
+From the repository root on Engaging, after `cluster/setup.sh`, use the same manifest for generation and scoring:
 
 ```bash
 D=$TGS_WORK/data; W=$TGS_WORK
+E=individual_reports/thinh/method_e
 # generate (array shards over cases), then score each configuration
-sbatch -J gen_main --array=0-7 thinh_e/job.sbatch \
-  "python -m tgs.run_e --manifest $D/full.jsonl --configs thinh_e/configs_main.json --out $W/runs_e/main --shard \$SHARD --shards \$SHARDS"
-sbatch -J gen_dev --array=0-3 thinh_e/job.sbatch \
-  "python -m tgs.run_e --manifest $D/full.jsonl --configs thinh_e/configs_dev.json --out $W/runs_e/dev --subjects 000001,000612,001854,002782,002937 --shard \$SHARD --shards \$SHARDS"
-sbatch -J score --array=0-11 thinh_e/job.sbatch \
-  "python -m evaluation.score --run $W/runs_e/main --manifest $D/full.jsonl --out $W/scores_e/main --index \$SHARD"
-# (same for runs_e/dev with --array=0-28; configs_tuned.json for the selected schedule)
-python thinh_e/analyze_e.py --scores $W/scores_e/main --dev-scores $W/scores_e/dev --out thinh_e/results.md
+mkdir -p logs
+sbatch -W -J gen_main --array=0-7 "$E/job.sbatch" \
+  "python -m tgs.run_e --manifest \"$D/full.jsonl\" --configs $E/configs_main.json --out \"$W/runs_e/main\" --shard \$SHARD --shards \$SHARDS" \
+  "python -m tgs.run_e --manifest \"$D/full.jsonl\" --configs $E/configs_tuned.json --out \"$W/runs_e/main\" --shard \$SHARD --shards \$SHARDS"
+sbatch -W -J score --array=0-12 "$E/job.sbatch" \
+  "python -m evaluation.score --run \"$W/runs_e/main\" --manifest \"$D/full.jsonl\" --out \"$W/scores_e/main\" --index \$SHARD"
+python "$E/analyze_e.py" --scores "$W/scores_e/main" --out "$W/scores_e/results.md"
 ```
 
 | File | Purpose |
 |---|---|
-| [../tgs/run_e.py](../tgs/run_e.py) | Generation for any scheduler (LCM, TCD, DDIM, PNDM, DPM++) with gain schedules and `scheduler.step` kwargs. Records match `tgs.run`, so `evaluation.score` works unchanged. |
+| [../tgs/run_e.py](../../../tgs/run_e.py) | Generation for any scheduler (LCM, TCD, DDIM, PNDM, DPM++) with gain schedules and `scheduler.step` kwargs. Records match `tgs.run`, so `evaluation.score` works unchanged. |
 | [configs_main.json](configs_main.json) | (a), (c), (d), theory-gain (e) and the H3 configurations |
 | [configs_dev.json](configs_dev.json), [configs_tuned.json](configs_tuned.json) | Dev search and the selected schedule |
 | [analyze_e.py](analyze_e.py) | Dev selection rule, level tables and paired bootstrap tables |

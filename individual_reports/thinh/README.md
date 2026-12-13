@@ -1,8 +1,9 @@
 # Thinh: theory (R1–R3), H1, H2, gains for method (e)
 
-**Results: [RESULTS.md](RESULTS.md).** Method (e) and H3 on this repository's pipeline: [../thinh_e/README.md](../thinh_e/README.md).
-The code in this folder is a separate harness around the *original* FastComposer repository (torch 2.1, run from a
-folder that contains `thinh/` and `external/fastcomposer/`); it does not import `tgs/`. Run summaries and plots are in `results/`.
+See [H1 and H2 results](RESULTS.md) and the [method (e) and H3 report](method_e/README.md).
+The code in this folder is a separate harness around the original FastComposer repository and uses PyTorch 2.1.
+From the repository root, run `bash individual_reports/thinh/h1/setup_and_run.sh smoke` for the shell setup.
+Run summaries and plots are in `results/`.
 
 ```
 thinh/
@@ -35,13 +36,13 @@ external/fastcomposer/      <- unmodified clone of mit-han-lab/fastcomposer (the
 |---|---|
 | R1, R1′, R2, R3, Lemma 1 derivations | done, [theory/derivations.md](theory/derivations.md) |
 | Numerical check under the SD1.5 schedule | done; all results match |
-| H1 code | done; offline tests pass; **not yet run on a GPU** |
-| H2 code | done; the offline end-to-end test recovers the Gaussian model exactly (K=4 and 8); **not yet run on a GPU** |
+| H1 code | GPU results and offline checks are summarized in [RESULTS.md](RESULTS.md) |
+| H2 code | GPU results are in [RESULTS.md](RESULTS.md). The offline test recovers the Gaussian model at K = 4 and 8 |
 | Gains for (e) | produced by `analyze_h2.py` → `gains_e.json` once H2 has run |
 
 ## How to run (Colab, T4)
 
-1. Upload this `thinh/` folder to Google Drive at `MyDrive/tinyml_tgs/thinh/`.
+1. Upload `individual_reports/thinh/` to Google Drive as `MyDrive/tinyml_tgs/thinh/`.
 2. Open [colab_h1_h2.ipynb](colab_h1_h2.ipynb) in Colab with a T4 runtime, and run the cells top to bottom.
 3. Results go to `MyDrive/tinyml_tgs/runs/`. Runs resume after a disconnect.
 

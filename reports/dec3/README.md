@@ -3,7 +3,7 @@
 **Ray Zhang · Token-Gain Scheduling · December 3–4, 2026 (draft; per-case noise, eight steps and second-step
 gains are in, four more runs are running or queued)**
 
-Questions from the [plan](../dec3-plan.md), answered on the full benchmark (2,655 cases per configuration, one
+Questions from the [plan](../../individual_reports/ray/dec3-plan.md), answered on the full benchmark (2,655 cases per configuration, one
 H100, exactly paired with the baselines). Intervals are 95% bootstraps; "people-level" intervals resample the 15
 subjects (one-person images) or the 105 subject pairs (two-person images) instead of single prompts, so they hold
 for new people, not just new prompts ([cluster_ci.py](../../experiments/cluster_ci.py)).
@@ -50,9 +50,9 @@ for new people, not just new prompts ([cluster_ci.py](../../experiments/cluster_
 started each case from seed 42's single noise image. With a noise image per case, K = 4 does not follow the rule
 (section 5); a per-case test of the rule is queued.
 
-The rule from the [K = 2, 4, 8 runs](../ray-report.md#when-identity-switches-on): in two-person images, how often
+The rule from the [K = 2, 4, 8 runs](../../individual_reports/ray/ray-report.md#when-identity-switches-on): in two-person images, how often
 the second person is not drawn at all depends on the timestep at which identity switches on fully, not on the
-number of steps. [The predictions](../switch_predictions.md) for K = 3, 5 and 6 were committed to a file before
+number of steps. [The predictions](../../individual_reports/ray/switch_predictions.md) for K = 3, 5 and 6 were committed to a file before
 any of those runs was submitted.
 
 ![Predictions against the runs](switch_check.png)
@@ -258,7 +258,7 @@ On seed 42's image the same sweep lowered "not drawn" all the way to a full firs
 and then doubles: a full first step goes from the best setting to the worst. That contradicts the timing rule of
 section 1, which was fitted and tested on seed 42's image only. The rule's peak, a switch at t = 879 or 839, has not
 been run with per-case noise yet; that test, with the outcomes that would confirm or refute the rule written down
-first, is queued ([plan](../dec3-plan.md#follow-up-the-timing-rule-with-a-noise-image-per-case-written-december-4-2224-est-before-these-runs)).
+first, is queued ([plan](../../individual_reports/ray/dec3-plan.md#follow-up-the-timing-rule-with-a-noise-image-per-case-written-december-4-2224-est-before-these-runs)).
 The prompt cost rises steeply above 0.5, so 0.5 is still the reasonable first-step gain.
 
 ## 6. Speed on one H100
@@ -337,7 +337,7 @@ are in the linked tables.
   prompt alignment is plain LCM's.
 - **Not yet trusted.** This is seed 42's noise image, where losing a person is 3.5 times as common as with per-case
   noise (section 5), and the cell was picked after seeing these results. The test on per-case noise was written
-  down before it was queued ([plan](../dec3-plan.md#follow-up-a-second-step-gain-written-december-4-2217-est-before-any-per-case-run-of-it)):
+  down before it was queued ([plan](../../individual_reports/ray/dec3-plan.md#follow-up-a-second-step-gain-written-december-4-2217-est-before-any-per-case-run-of-it)):
   `[0.5, 0.9, 1.1, 1.1]` must beat `soft0.5` on identity on both splits, stay within 0.005 of plain LCM's prompt
   alignment, and not lose presence. The search's pick, which is close to it, gained +0.030 one-person identity with
   per-case noise at no prompt cost (section 3), so the test has a fair chance.
@@ -381,7 +381,7 @@ seed 43's when it fails the check. Two-person cases, people-level intervals
 
 ## The headline schedule
 
-The [rule written before these results](../dec3-plan.md#how-a-new-headline-schedule-would-be-chosen-written-before-any-dec-3-result-was-seen)
+The [rule written before these results](../../individual_reports/ray/dec3-plan.md#how-a-new-headline-schedule-would-be-chosen-written-before-any-dec-3-result-was-seen)
 keeps `soft0.5` as the headline TGS schedule unless a named candidate passes four checks on data it was not
 chosen on. Neither candidate passes, so **`soft0.5` stays the headline.**
 

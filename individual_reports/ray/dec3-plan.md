@@ -1,6 +1,6 @@
 # Experiment plan, December 3–5
 
-Results so far: [dec3/README.md](dec3/README.md).
+Results so far: [dec3/README.md](../../reports/dec3/README.md).
 
 Everyone's part is now in the repository, including Brian's learned gains (method f). Two of his results set
 the direction:
@@ -44,9 +44,9 @@ the direction:
 | 11 | `mid-fresh42`, `mid-fresh43`: the five second-step cells, per-case noise (the follow-up test below) | 2 h |
 | 12 | `fresh44`: plain LCM, CFG 1.5 and four schedules, per-case noise, seed 44 | 1.3 h |
 
-Code: [campaign.sbatch](../cluster/campaign.sbatch) chains stages; [search.py](../experiments/search.py) is the
+Code: [campaign.sbatch](../../cluster/campaign.sbatch) chains stages; [search.py](../../experiments/search.py) is the
 search; per-person gains are `"per_subject": true` in a schedule file. Schedules are in
-[experiments/schedules](../experiments/schedules).
+[experiments/schedules](../../experiments/schedules).
 
 ## Ideas held for later
 
@@ -65,12 +65,12 @@ The knobs grid is scored on the full benchmark, so picking its best cell there w
 `soft0.5` stays the headline TGS schedule unless a candidate passes all of these:
 
 1. **Chosen without the benchmark.** The candidate is either the search's pick (made on the five dev subjects
-   by the rule in [search.py](../experiments/search.py)) or a knobs cell named here in advance:
+   by the rule in [search.py](../../experiments/search.py)) or a knobs cell named here in advance:
    `soft0.5_late1.1` (the smallest late raise on top of TGS).
 2. **Better identity on both splits, on data it was not chosen on.** For `soft0.5_late1.1`, seeds 43 and 44
    pooled (seed 42 is where the grid is first seen); for the search's pick, the cases with none of the dev
    subjects, seeds 42 and 43 pooled. Its identity beats `soft0.5`'s on one-person and two-person images, with
-   people-level 95% intervals above zero ([cluster_ci.py](../experiments/cluster_ci.py)).
+   people-level 95% intervals above zero ([cluster_ci.py](../../experiments/cluster_ci.py)).
 3. **No real prompt cost.** Its prompt alignment is within 0.005 of plain LCM's on both splits, the search's
    own tolerance.
 4. **No loss of presence.** Both people appear at least as often as with `soft0.5` (interval of the
@@ -82,19 +82,19 @@ what each knob does, and `soft0.5` stays the headline.
 ### Outcome (added after seed 44, December 3, 23:30 EST)
 
 The rule above is unchanged. Neither candidate passed, so `soft0.5` stays the headline
-([details](dec3/README.md#the-headline-schedule)). `soft0.5_late1.1` passed checks 2 and 4 on seeds 43 and 44 and
+([details](../../reports/dec3/README.md#the-headline-schedule)). `soft0.5_late1.1` passed checks 2 and 4 on seeds 43 and 44 and
 failed check 3 (one-person prompt alignment −0.008 against plain LCM); `soft0.5` itself is at −0.006 there. The
 search's pick failed checks 2 and 4 on its held-out cases.
 
 ## Follow-up: a second-step gain (written December 4, 22:17 EST, before any per-case run of it)
 
-The `mid` cells (second-step gains 0.7–0.9, [k4_mid.json](../experiments/schedules/k4_mid.json)) ran on shared
+The `mid` cells (second-step gains 0.7–0.9, [k4_mid.json](../../experiments/schedules/k4_mid.json)) ran on shared
 seed 42 only. There, a second-step gain below 1 raised both prompt alignment and how often both people appear, a
 third knob this plan did not anticipate. They were seen on the benchmark, so none can pass check 1 and `soft0.5`
 stays the headline whatever happens. The question is only whether the effect survives fresh noise.
 
 - **Pick, on seed 42 (shared noise).** Checks 2–4 above applied to the five `mid` cells on seed 42, people-level
-  intervals ([tables](dec3/mid/cluster_ci_vs_tgs-lcm-k4-soft0.5.md)). Only `soft0.5_mid0.9_late1.1`
+  intervals ([tables](../../reports/dec3/mid/cluster_ci_vs_tgs-lcm-k4-soft0.5.md)). Only `soft0.5_mid0.9_late1.1`
   (`[0.5, 0.9, 1.1, 1.1]`) passes all three: identity above `soft0.5` by +0.010 [+0.000, +0.021] (one person) and
   +0.026 [+0.019, +0.033] (two people); prompt alignment −0.000 and −0.001 against plain LCM; both people present
   +3.6 points [+2.3, +4.9] against `soft0.5`. `soft0.5_mid0.8_late1.1` has the largest two-person gain but fails

@@ -4,7 +4,7 @@ The proposal's strong success criterion is not met by the completed experiments.
 
 ## Evidence from the full benchmark
 
-The benchmark has 450 one-person and 2,205 two-person cases per configuration at 512×512, with paired seeds and FaceNet/CLIP evaluation. The values below come from [method (f)](learned_gains/README.md) and the [K=8 ablation](k8/ablation.md). Quality means omit cases flagged by any method in each comparison, so the K=4 and K=8 rows have slightly different denominators.
+The benchmark has 450 one-person and 2,205 two-person cases per configuration at 512×512, with paired seeds and FaceNet/CLIP evaluation. The values below come from [method (f)](learned_gains/README.md) and the [K=8 ablation](../../reports/k8/ablation.md). Quality means omit cases flagged by any method in each comparison, so the K=4 and K=8 rows have slightly different denominators.
 
 | Method | NFE | Single identity / CLIP | Pair identity / CLIP |
 |---|---:|---:|---:|
@@ -19,7 +19,7 @@ The λ=1 learned schedule is 0.023 higher than K=4 CFG on the pair identity metr
 
 At K=8, the hand-set ramp improves identity over K=8 unguided LCM by 0.012 for singles and 0.011 for pairs. The CLIP differences are −0.001 and approximately zero; their intervals include zero. This is a modest equal-compute result, not evidence of equality with original FastComposer or CFG.
 
-The [theory tests](../thinh_e/README.md) are more decisive against the proposed mechanism. The real U-Net response to embedding gain is strongly nonlinear over the proposed range; the global affine fit has R² about 0.5. The predicted one-pass TGS direction has cosine only 0.07–0.38 with the two-pass CFG direction. The R2-derived K=4 gains `[0,1.21,1,1]` reduce pair identity by 0.078 versus the LCM baseline. The local approximation can predict average effects for gains close to 1, but it does not justify large extrapolated gains.
+The [theory tests](../thinh/method_e/README.md) are more decisive against the proposed mechanism. The real U-Net response to embedding gain is strongly nonlinear over the proposed range; the global affine fit has R² about 0.5. The predicted one-pass TGS direction has cosine only 0.07–0.38 with the two-pass CFG direction. The R2-derived K=4 gains `[0,1.21,1,1]` reduce pair identity by 0.078 versus the LCM baseline. The local approximation can predict average effects for gains close to 1, but it does not justify large extrapolated gains.
 
 ## Best next tests
 

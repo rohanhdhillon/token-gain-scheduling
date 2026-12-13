@@ -30,7 +30,7 @@ POINTS = (
     (6, "baselines", "c-lcm-k6-cfg1-delay1", 1),
     (8, "k8", "tgs-lcm-k8-delay1", 1), (8, "k8", "c-lcm-k8-cfg1-delay2", 2), (8, "k8", "tgs-lcm-k8-delay3", 3),
 )
-# Runs whose rates were predicted before they ran (reports/switch_predictions.md), drawn hollow when their
+# Runs whose rates were predicted before they ran (individual_reports/ray/switch_predictions.md), drawn hollow when their
 # tables exist. The gray guide line stays fitted to POINTS alone, so these test it.
 PREDICTED = (
     (3, "dec3/k3", "c-lcm-k3-cfg1-delay1", 1), (3, "dec3/k3", "tgs-lcm-k3-delay0", 0),

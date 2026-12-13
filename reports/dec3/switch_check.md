@@ -1,6 +1,6 @@
 # Switch-timing predictions against the runs
 
-Predictions from [switch_predictions.md](../switch_predictions.md), written before the runs. Rates are over all two-person cases; intervals are 95% case bootstraps. A prediction is confirmed when the observed rate falls inside its range.
+Predictions from [switch_predictions.md](../../individual_reports/ray/switch_predictions.md), written before the runs. Rates are over all two-person cases; intervals are 95% case bootstraps. A prediction is confirmed when the observed rate falls inside its range.
 
 **10 of 11 range predictions confirmed.**
 
