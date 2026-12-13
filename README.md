@@ -13,7 +13,7 @@ cd fastcomposer-baselines
 
 ### Set up a GPU environment
 
-Use a Linux machine or a cloud or university GPU node with Python 3.12, a CUDA-capable NVIDIA GPU, and internet access for the first run. The commands below use the CUDA 12.8 build of PyTorch. Check that `nvidia-smi` works and that the installed NVIDIA driver supports that build. An RTX A6000, L40S, or H100 is a good starting point. Reserve around 30 GB of disk space for the environment and model cache, and 100 GB total for the full run. These are planning estimates. [PyTorch installation guide](https://pytorch.org/get-started/locally/)
+Use a Linux machine or a cloud or university GPU node with Python 3.12+, a CUDA-capable NVIDIA GPU, and internet access. The commands below use CUDA 12.8 PyTorch. Check that `nvidia-smi` works and that the installed NVIDIA driver supports that build. An RTX A6000, L40S, or H100 is a good starting point. Reserve around 30 GB of disk space for the environment and model cache, and 100 GB total for the full run. Refer to the [PyTorch installation guide](https://pytorch.org/get-started/locally/) for PyTorch installation.
 
 ```bash
 nvidia-smi
