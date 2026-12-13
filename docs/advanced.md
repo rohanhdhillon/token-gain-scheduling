@@ -15,6 +15,23 @@ Generate matched, personalized SD 1.5 images for the four baselines in the MIT T
 
 The original layout phase lasts 11 actual U-Net calls. Accelerated baselines use the closest integer to 11K/50, giving one text-only step at K=4 and two at K=8. Methods c and d use identical delay and noise at a given K. Override the delay with `--delay N`. PNDM's repeated bootstrap timestep counts towards actual calls. Each CFG iteration batches two branches into one invocation. The result records both counts.
 
+## Use a prepared Python environment
+
+For a cluster with offline GPU nodes, run setup on a login node with internet access and a shared filesystem.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+python -m pip check
+python -m pip install --no-deps facenet-pytorch==2.6.0
+python -m cluster.prefetch
+python -m benchmark.prepare --out runs/reproduction/full/data
+```
+
+Installing FaceNet with `--no-deps` preserves the CUDA PyTorch version. For a smoke run, prepare the benchmark in `runs/reproduction/smoke/data`. On the GPU node, activate the same environment, use the same cache paths, and run `HF_HUB_OFFLINE=1 ./reproduce.sh full`. If you set `TGS_OUT`, prepare the benchmark under that directory.
+
 ## Run on MIT Engaging
 
 From the repository root on a login node, run the following. Setup uses the project's scratch directory for models and the Python environment. GPU jobs use the prefetched files offline.

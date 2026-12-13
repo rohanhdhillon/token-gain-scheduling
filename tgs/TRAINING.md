@@ -17,12 +17,12 @@ ArcFace, CLIP, and FastComposer weights are frozen; gradients pass through their
 - Identity training network: `w600k_r50.onnx` from the official [InsightFace buffalo_l model pack](https://github.com/deepinsight/insightface/releases/tag/model-zoo). The pack SHA-256 used for this experiment was `80ffe37d8a5940d59a7384c201a2a38d4741f2f3c51eef46ebb28218a7b0ca2f`. Place the extracted ONNX file at `$TGS_WORK/arcface/model/w600k_r50.onnx`.
 - CLIP model: `openai/clip-vit-large-patch14`, fetched by Hugging Face into `$HF_HOME` before running offline GPU jobs. FastComposer and LCM-LoRA checkpoint IDs are in `tgs/model.py`.
 
-After the [GPU setup](../README.md#set-up-a-gpu-environment), run the following from the checkout to train and evaluate all three gain schedules alongside the baselines and method (e).
+On a GPU node that meets the [quickstart assumptions](../README.md#run-the-experiments), run the following from the checkout to set up Python and train and evaluate all three gain schedules alongside the baselines and method (e).
 
 ```bash
 export TGS_TRAIN_DATA=/path/to/ffhq_wild_files
 export TGS_ARCFACE=/path/to/w600k_r50.onnx
-./reproduce.sh full --retrain
+./reproduce.sh full --setup --retrain
 ```
 
 Large archives, pretrained weights, and generated images remain outside Git. The small per-image score files, training logs, run metadata, and trained gain checkpoints are committed under [`individual_reports/brian/learned_gains/raw`](../individual_reports/brian/learned_gains/raw). On Engaging, the completed run used `$HOME/orcd/scratch/fastcomposer-tgs` as `TGS_WORK`.

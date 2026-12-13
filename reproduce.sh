@@ -3,48 +3,86 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: ./reproduce.sh [smoke|full|tables] [--retrain]
+Usage: ./reproduce.sh [smoke|full|tables] [--setup] [--retrain]
 
   smoke      Generate and score two cases for the baselines and methods (e) and (f).
   full       Run the full baseline sweep, method (e) and H3, and method (f).
   tables     Rebuild the published method (f) tables and plot from saved scores on CPU.
+  --setup    Create a virtual environment and install the dependencies before running.
   --retrain  With full, train all three method (f) schedules before evaluating them.
              Set TGS_TRAIN_DATA to the extracted FFHQ folder and TGS_ARCFACE to the ONNX file.
 
 Set TGS_OUT to change the output base directory (default: runs/reproduction).
-Set TGS_PYTHON to choose a Python executable (default: python).
+Set TGS_PYTHON to choose a Python executable (default: python without --setup,
+python3.12 for GPU setup, or python3 for CPU setup).
 EOF
 }
 
-case "${1:-smoke}" in
-  -h|--help) usage; exit 0 ;;
-  smoke|full|tables) mode="${1:-smoke}" ;;
-  *) usage >&2; exit 2 ;;
+mode=smoke
+case "${1:-}" in
+  smoke|full|tables) mode="$1"; shift ;;
 esac
-if [[ $# -gt 2 || ($# -eq 2 && ($mode != full || $2 != --retrain)) ]]; then
-  usage >&2
+setup=
+retrain=
+for option in "$@"; do
+  case "$option" in
+    --setup) setup=1 ;;
+    --retrain) retrain=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+if [[ $retrain && $mode != full ]]; then
+  echo "--retrain requires full mode." >&2
   exit 2
 fi
-retrain="${2:-}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 python_bin="${TGS_PYTHON:-python}"
 run() { "$python_bin" -u "$@"; }
 
-out="${TGS_OUT:-runs/reproduction}/$mode"
+workspace="${TGS_OUT:-runs/reproduction}"
+out="$workspace/$mode"
 method_e=individual_reports/thinh/method_e
 learned=individual_reports/brian/learned_gains
 schedules="$learned/schedules.json"
+
+if [[ $retrain && (! -d ${TGS_TRAIN_DATA:-} || ! -f ${TGS_ARCFACE:-}) ]]; then
+  echo "Set TGS_TRAIN_DATA and TGS_ARCFACE to the inputs described in tgs/TRAINING.md." >&2
+  exit 2
+fi
+
+if [[ $setup ]]; then
+  if [[ $mode == tables ]]; then
+    env_dir="$workspace/.venv-cpu"
+    bootstrap_python="${TGS_PYTHON:-python3}"
+  else
+    env_dir="$workspace/.venv-cuda"
+    bootstrap_python="${TGS_PYTHON:-python3.12}"
+  fi
+  if [[ ! -x "$env_dir/bin/python" ]] || ! "$env_dir/bin/python" -m pip --version >/dev/null 2>&1; then
+    if ! command -v "$bootstrap_python" >/dev/null; then
+      printf 'Install %s with venv support, or set TGS_PYTHON to its path.\n' "$bootstrap_python" >&2
+      exit 2
+    fi
+    "$bootstrap_python" -m venv "$env_dir"
+  fi
+  python_bin="$env_dir/bin/python"
+  echo "Installing dependencies in $env_dir"
+  if [[ $mode == tables ]]; then
+    run -m pip install numpy matplotlib
+  else
+    run -m pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+    run -m pip install -r requirements.txt
+    # FaceNet's package metadata pins an older PyTorch than the scorer needs.
+    run -m pip install --no-deps facenet-pytorch==2.6.0
+  fi
+fi
 
 if [[ $mode == tables ]]; then
   run -m experiments.ablation --scores "$learned/raw/eval-scores" \
     --schedules "$schedules" --out "$out/method-f"
   exit 0
-fi
-
-if [[ $retrain && (! -d ${TGS_TRAIN_DATA:-} || ! -f ${TGS_ARCFACE:-}) ]]; then
-  echo "Set TGS_TRAIN_DATA and TGS_ARCFACE to the inputs described in tgs/TRAINING.md." >&2
-  exit 2
 fi
 
 run - <<'PY'
